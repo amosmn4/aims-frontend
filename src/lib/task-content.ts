@@ -132,18 +132,13 @@ export function checklistStatus<T extends string>(
   const counts = checklistOutcomes(html);
   return !total
     ? fallback
-    : counts.completed === total
-      ? "Done"
+    : counts.blocked > 0
+      ? "Blocked"
       : counts.cancelled === total
         ? "Cancelled"
-        : counts.blocked > 0
-          ? "Blocked"
-          : done ||
-              counts.forwarded ||
-              counts.postponed ||
-              counts.cancelled ||
-              counts.in_progress ||
-              counts.delegated
+        : !counts.pending && !counts.in_progress
+          ? "Done"
+          : done || counts.pending < total
             ? "In progress"
             : "To do";
 }

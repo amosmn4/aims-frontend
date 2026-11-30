@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { deliverableDates } from "@/lib/task-content";
 import { TaskDescription } from "@/components/TaskDescription";
 import { checklistProgress, checklistStatus, taskDescription } from "@/lib/task-content";
@@ -10,6 +10,54 @@ const html =
   '<p>Recruitment <strong>for Client A</strong></p><ul data-type="taskList"><li data-type="taskItem" data-checked="false"><label><input type="checkbox"></label><div><p>Create shortlist</p><ul data-type="taskList"><li data-type="taskItem" data-checked="false"><label><input type="checkbox"></label><div><p>Check references</p></div></li></ul></div></li><li data-type="taskItem" data-checked="true"><label><input type="checkbox" checked></label><div><p>Run campaign</p></div></li></ul>';
 
 describe("Single task description", () => {
+  it("keeps forwarding, undo, postponement and delegation available in the compact menu", async () => {
+    const delegate = vi.fn();
+    function Form() {
+      const [description, setDescription] = useState(html);
+      return (
+        <>
+          <TaskDescription
+            compactActions
+            description={description}
+            week="2026-11-23"
+            onChange={setDescription}
+            onDelegate={delegate}
+          />
+          <output data-testid="saved">{description}</output>
+        </>
+      );
+    }
+    render(<Form />);
+    const actions = await screen.findByRole("combobox", {
+      name: "More actions for Create shortlist",
+    });
+    fireEvent.change(actions, { target: { value: "forwarded" } });
+    await screen.findByRole("button", { name: "Undo forward: Create shortlist" });
+    expect(screen.getByTestId("saved")).toHaveTextContent(
+      `data-target-date="${deliverableDates("2026-11-23").forward}"`,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Undo forward: Create shortlist" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Undo forward: Create shortlist" })).toBeNull(),
+    );
+    fireEvent.change(screen.getByRole("combobox", { name: "More actions for Create shortlist" }), {
+      target: { value: "postponed" },
+    });
+    fireEvent.change(screen.getByLabelText("New due date"), { target: { value: "2027-01-13" } });
+    fireEvent.click(screen.getByRole("button", { name: "Postpone deliverable" }));
+    await screen.findByRole("button", { name: "Undo postpone: Create shortlist" });
+    expect(screen.getByTestId("saved")).toHaveTextContent('data-target-date="2027-01-13"');
+    fireEvent.click(screen.getByRole("button", { name: "Undo postpone: Create shortlist" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Undo postpone: Create shortlist" })).toBeNull(),
+    );
+    fireEvent.change(screen.getByRole("combobox", { name: "More actions for Create shortlist" }), {
+      target: { value: "delegate" },
+    });
+    expect(delegate).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("checkbox", { name: "Run campaign" })).toBeChecked();
+    expect(screen.queryByRole("checkbox", { name: "Forward: Create shortlist" })).toBeNull();
+  });
   it("checks and unchecks nested todos without losing content or changing other todos", async () => {
     function Form() {
       const [description, setDescription] = useState(html);

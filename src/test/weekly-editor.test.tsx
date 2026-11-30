@@ -159,7 +159,8 @@ describe("Weekly description fields", () => {
       expect(
         screen.queryByRole("textbox", { name: "Description for task 1" }),
       ).not.toBeInTheDocument();
-      expect(screen.getByText("1. Prepared task")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Prepared task" })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Show details for Prepared task" }));
       await waitFor(() => expect(document.querySelector(".task-description input")).not.toBeNull());
       expect(screen.getByRole("button", { name: "Save draft" })).toBeEnabled();
       expect(screen.getAllByRole("button", { name: "Add task" })).toHaveLength(2);
@@ -168,7 +169,7 @@ describe("Weekly description fields", () => {
       expect(screen.getByLabelText("Task 1")).toHaveValue("Prepared task");
       fireEvent.change(screen.getByLabelText("Task 1"), { target: { value: "Unsaved edit" } });
       fireEvent.click(screen.getByRole("button", { name: "Cancel task" }));
-      expect(screen.getByText("1. Prepared task")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Prepared task" })).toBeInTheDocument();
     },
     10000,
   );
@@ -187,7 +188,50 @@ describe("Weekly description fields", () => {
     expect(await screen.findByDisplayValue("Existing staff task")).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Choose an existing task" })).toHaveValue("");
     fireEvent.click(screen.getByRole("button", { name: "Save task" }));
-    expect(screen.getByText("1. Existing staff task")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Existing staff task" })).toBeInTheDocument();
     expect(screen.queryByText(/^2\./)).not.toBeInTheDocument();
   });
 });
+
+it.each(["plan", "report"] as const)(
+  "keeps every %s task when searching, paging and editing",
+  async (phase) => {
+    const submission = emptyWeeklySubmission();
+    submission.items = Array.from({ length: 12 }, (_, index) => ({
+      id: `task-${index}`,
+      title: `Saved task ${index + 1}`,
+      detail: "Saved instructions",
+      status: index === 0 ? "completed" : "pending",
+      due: "2026-11-20",
+      priority: "Medium",
+    }));
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <WeeklyEditor
+          detail={{ ...detail, [phase]: { id: "entry", version: 1, submission } }}
+          phase={phase}
+          inline
+          onClose={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit task 12" }));
+    fireEvent.change(screen.getByLabelText("Task 12", { exact: true }), {
+      target: { value: "Updated final task" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save task" }));
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search weekly tasks" }), {
+      target: { value: "Saved task 1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Done 1" }));
+    expect(screen.getByRole("button", { name: "Saved task 1" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Updated final task" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
+    await waitFor(() => expect(mocks.api).toHaveBeenCalledTimes(1));
+    const saved = JSON.parse(mocks.api.mock.calls[0]![1].body).submission;
+    expect(saved.items).toHaveLength(12);
+    expect(saved.items[11]).toMatchObject({ id: "task-11", title: "Updated final task" });
+    expect(new Set(saved.items.map((item: { id: string }) => item.id)).size).toBe(12);
+  },
+);

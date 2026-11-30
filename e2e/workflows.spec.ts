@@ -218,7 +218,7 @@ test("tenders, requests and reports support creation, review and refresh", async
   await page.getByLabel("Status", { exact: true }).selectOption("Closed");
   await save(page);
   await page.goto("/reports");
-  await page.getByRole("button", { name: "Submit report", exact: true }).click();
+  await page.getByRole("button", { name: "Monthly report", exact: true }).click();
   await page.getByLabel("Report title").fill("Local Report");
   await page.getByLabel("Progress made").fill("Saved local progress");
   await save(page);
@@ -318,7 +318,7 @@ test("department modules and admin settings save real records", async ({ page })
   await page.getByLabel("Progress field label").fill("Local progress label");
   await save(page);
   await page.goto("/reports");
-  await page.getByRole("button", { name: "Submit report", exact: true }).click();
+  await page.getByRole("button", { name: "Monthly report", exact: true }).click();
   await page.getByLabel("Template", { exact: true }).selectOption({ label: "Local Template" });
   await expect(page.getByLabel("Local progress label")).toBeVisible();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();

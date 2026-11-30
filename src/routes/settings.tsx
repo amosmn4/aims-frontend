@@ -129,7 +129,7 @@ function Settings() {
           </form>
         </Card>
       </div>
-      <LeaveSettings />
+      {account?.role === "staff" && <LeaveSettings />}
     </div>
   );
 }

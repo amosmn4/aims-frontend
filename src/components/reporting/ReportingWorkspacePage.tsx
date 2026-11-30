@@ -1,3 +1,4 @@
+import { CeoAiPanel } from "@/components/weekly/WeeklyAi";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import InboxOutlined from "@mui/icons-material/InboxOutlined";
@@ -143,9 +144,20 @@ export function ReportingWorkspacePage({
         }
         action={
           ceo && (
-            <Link to="/weekly-brief" className="btn secondary">
-              CEO email briefs
-            </Link>
+            <>
+              {view === "overview" && (
+                <Link
+                  to="/reporting"
+                  search={{ view: "submissions", from: dates.from, to: dates.to }}
+                  className="btn primary"
+                >
+                  Submissions
+                </Link>
+              )}
+              <Link to="/weekly-brief" className="btn neutral">
+                CEO email briefs
+              </Link>
+            </>
           )
         }
       />
@@ -172,7 +184,7 @@ export function ReportingWorkspacePage({
         </label>
         <button
           type="button"
-          className="btn secondary sm"
+          className="btn primary sm"
           onClick={() => {
             if (!validDate(dates.from) || !validDate(dates.to) || dates.from > dates.to) {
               setDateError("Choose a valid start and end date.");
@@ -202,7 +214,7 @@ export function ReportingWorkspacePage({
           </label>
         )}
         {ceo && (
-          <Link to="/weekly-settings" className="btn secondary sm">
+          <Link to="/weekly-settings" className="btn neutral sm">
             Reporting schedules
           </Link>
         )}
@@ -238,13 +250,19 @@ export function ReportingWorkspacePage({
                   },
                 ]}
               />
+              <CeoAiPanel
+                from={filters.from}
+                to={filters.to}
+                department={filters.department}
+                staff={filters.staff}
+              />
               <div className="report-grid">
                 <div>
                   <ReportingPanel
                     title="Needs your attention"
                     action={
                       <Link
-                        className="btn secondary sm"
+                        className="btn primary sm"
                         to="/reporting"
                         search={{
                           view: "submissions",
@@ -263,7 +281,7 @@ export function ReportingWorkspacePage({
                     title="Team submission status"
                     action={
                       <Link
-                        className="btn secondary sm"
+                        className="btn neutral sm"
                         to="/reporting"
                         search={{ view: "performance", from: filters.from, to: filters.to }}
                       >
@@ -458,7 +476,7 @@ export function ReportingWorkspacePage({
                           <td>{weeklyTime(person.activity)}</td>
                           <td>
                             <Link
-                              className="btn secondary sm"
+                              className="btn neutral sm"
                               to="/reporting"
                               search={{
                                 view: "submissions",
@@ -550,7 +568,7 @@ export function ReportingWorkspacePage({
                             </ReportingTag>
                           </td>
                           <td>
-                            <button className="btn secondary sm" onClick={() => open(row)}>
+                            <button className="btn primary sm" onClick={() => open(row)}>
                               {ceo ? "Review" : "View"}
                             </button>
                             {!ceo && !row.historical && row.entry && (

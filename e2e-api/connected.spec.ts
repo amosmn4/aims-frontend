@@ -57,7 +57,7 @@ test("persists client, project, task and CEO review across separate staff browse
   await staff.getByLabel(`Status for ${task}`).selectOption("Done");
   await expect(staff.getByLabel(`Status for ${task}`)).toHaveValue("Done");
   await staff.goto("/reports");
-  await staff.getByRole("button", { name: "Submit report", exact: true }).click();
+  await staff.getByRole("button", { name: "Monthly report", exact: true }).click();
   await staff.getByLabel("Report title").fill(report);
   await staff.getByLabel("Report type").selectOption("Project update");
   await staff.getByLabel("Project", { exact: true }).selectOption({ label: project });

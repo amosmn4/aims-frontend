@@ -29,6 +29,7 @@ export function TaskDescription({
   disabled = false,
   week,
   onDelegate,
+  compactActions = false,
 }: {
   description?: string | null | undefined;
   items?: Deliverable[] | undefined;
@@ -36,6 +37,7 @@ export function TaskDescription({
   disabled?: boolean | undefined;
   week?: string | null | undefined;
   onDelegate?: ((id: string, html: string) => void) | undefined;
+  compactActions?: boolean;
 }) {
   const html = useMemo(
     () => ensureChecklistIds(taskDescription(description, items)),
@@ -97,6 +99,7 @@ export function TaskDescription({
         ),
         createPortal(
           <DeliverableControls
+            compact={compactActions}
             title={target.title}
             status={target.status}
             targetDate={target.date}

@@ -8,8 +8,7 @@ import { useWorkspace } from "@/lib/workspace";
 import { documentBlob, downloadBlob } from "@/lib/file-storage";
 import { useAccount } from "@/lib/account";
 import { TaskDescription } from "@/components/TaskDescription";
-import { TaskStatusBadge } from "@/components/TaskStatusBadge";
-import { taskStatusKey } from "@/lib/task-content";
+import { CompactTaskList } from "@/components/CompactTaskList";
 import { plainText } from "@/lib/text";
 import {
   useWeekly,
@@ -49,50 +48,20 @@ export function WeeklySubmissionBody({ submission }: { submission: WeeklySubmiss
         </div>
       )}
       {submission.items.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead>
-              <tr className="border-b">
-                <th className="p-2">Task</th>
-                <th className="p-2">Status</th>
-                <th className="p-2">Due day</th>
-                <th className="p-2">Priority</th>
-              </tr>
-            </thead>
-            <tbody>
-              {submission.items.map((item) => (
-                <tr key={item.id} className="border-b">
-                  <td
-                    className="weekly-submission-task task-status-edge p-2 align-top font-medium"
-                    data-task-status={taskStatusKey(item.status)}
-                  >
-                    {plainText(item.title)}
-                    <TaskDescription description={item.detail} items={item.subtasks} />
-                    {item.outcome && (
-                      <div className="mt-3">
-                        <strong>Outcome</strong>
-                        <p className="whitespace-pre-wrap font-normal">{plainText(item.outcome)}</p>
-                      </div>
-                    )}
-                  </td>
-                  <td className="p-2 align-top">
-                    <TaskStatusBadge status={item.status} />
-                  </td>
-                  <td className="p-2 align-top">
-                    {item.due
-                      ? new Date(`${item.due}T12:00:00Z`).toLocaleDateString("en-GB", {
-                          weekday: "long",
-                          day: "numeric",
-                          month: "short",
-                        })
-                      : "Not set"}
-                  </td>
-                  <td className="p-2 align-top">{item.priority ?? "Medium"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <CompactTaskList
+          items={submission.items}
+          renderDetails={(item) => (
+            <div className="space-y-3">
+              <TaskDescription description={item.detail} items={item.subtasks} />
+              {item.outcome && (
+                <div>
+                  <strong>Outcome</strong>
+                  <p className="whitespace-pre-wrap font-normal">{plainText(item.outcome)}</p>
+                </div>
+              )}
+            </div>
+          )}
+        />
       )}
       {submission.noWorkReason && (
         <div className="whitespace-pre-wrap">

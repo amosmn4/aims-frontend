@@ -3,6 +3,7 @@ import AssignmentOutlined from "@mui/icons-material/AssignmentOutlined";
 import WaterDropOutlined from "@mui/icons-material/WaterDropOutlined";
 import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
 import ExpandMoreOutlined from "@mui/icons-material/ExpandMoreOutlined";
+import AppsOutlined from "@mui/icons-material/AppsOutlined";
 import { ReportingNotifications } from "./reporting/ReportingNotifications";
 import "./reporting/reporting.css";
 import { Link, useLocation } from "@tanstack/react-router";
@@ -53,6 +54,21 @@ const nav = [
   { to: "/marketing/blog", label: "Blog", icon: FileText },
   { to: "/payment-ledger", label: "Payment Ledger", icon: ReceiptLongOutlined },
 ] as const;
+const ceoSections = [
+  {
+    label: "Workspace",
+    items: ["/", "/tasks", "/projects", "/reporting", "/departments", "/people"],
+  },
+  { label: "Business", items: ["/businesses", "/clients", "/tenders", "/documents"] },
+  {
+    label: "Other modules",
+    items: ["/inventory", "/water", "/marketing/blog", "/payment-ledger"],
+  },
+] as const;
+const ceoLabels: Partial<Record<string, string>> = {
+  "/": "CEO dashboard",
+  "/businesses": "Businesses & finance",
+};
 const systemAdminNav = [
   { to: "/system-admin", label: "System administration", icon: Settings },
   { to: "/settings", label: "My account", icon: Users },
@@ -68,17 +84,38 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const compact = collapsed && !mobileOpen;
-  const [reportingOpen, setReportingOpen] = useState(true);
+  const [manualGroups, setManualGroups] = useState<{
+    path: string;
+    open: Partial<Record<"reporting" | "client" | "modules", boolean>>;
+  }>({ path: "", open: {} });
+  const activeGroups = {
+    reporting: ["/reporting", "/reports", "/weekly-brief", "/weekly-settings"].includes(pathname),
+    client: pathname.startsWith("/clients") || pathname.startsWith("/client-requests"),
+    modules: ceoSections[2].items.some((to) => pathname.startsWith(to)),
+  };
+  const groupOpen = (group: keyof typeof activeGroups) =>
+    manualGroups.path === pathname && manualGroups.open[group] !== undefined
+      ? !!manualGroups.open[group]
+      : activeGroups[group];
+  const toggleGroup = (group: keyof typeof activeGroups) =>
+    setManualGroups((current) => ({
+      path: pathname,
+      open: { ...(current.path === pathname ? current.open : {}), [group]: !groupOpen(group) },
+    }));
+  const reportingOpen = groupOpen("reporting");
+  const clientOpen = groupOpen("client");
+  const modulesOpen = groupOpen("modules");
+  const ceoNav = mode === "ceo" && account?.role !== "system_admin";
   const reportingView =
     new URLSearchParams(searchStr).get("view") ?? (mode === "ceo" ? "overview" : "weekly-plan");
   const reportingLinks =
     mode === "ceo"
       ? ([
           { view: "overview", label: "Overview" },
-          { view: "submissions", label: "Submissions" },
           { view: "team-plans", label: "Team Plans" },
-          { view: "team-reports", label: "Team Reports" },
-          { view: "performance", label: "Staff Performance" },
+          { view: "team-reports", label: "Weekly Reports" },
+          { view: "monthly", label: "Monthly Reports" },
+          { view: "performance", label: "Performance" },
         ] as const)
       : ([
           { view: "weekly-plan", label: "Weekly Plan" },
@@ -125,6 +162,119 @@ export function AppShell({ children }: { children: ReactNode }) {
     (pathname.startsWith("/tenders") && !isDemo && !moduleAccess(account, "tender")) ||
     (pathname.startsWith("/departments") && !canViewDepartments(mode)) ||
     (pathname === "/admin" && mode !== "ceo");
+  const ceoLabelClass =
+    "px-2.5 pb-1 pt-3 text-[10px] uppercase tracking-[0.14em] text-sidebar-foreground/60";
+  const ceoLinkClass = ceoNav ? "gap-3 rounded-[9px] px-3 py-2 text-[13px]" : "";
+  const activeClass = "bg-sidebar-accent !text-sidebar-foreground font-medium";
+  const close = () => setMobileOpen(false);
+  const renderItem = (item: (typeof visible)[number]) => {
+    const label = ceoNav ? (ceoLabels[item.to] ?? item.label) : item.label;
+    if (item.to === "/reporting") {
+      const title = ceoNav ? "Reports" : "Reporting";
+      return (
+        <div key="reporting">
+          {compact ? (
+            <Link to="/reporting" title={title} className="nav-link" onClick={close}>
+              <AssignmentOutlined className="h-4 w-4" />
+            </Link>
+          ) : (
+            <button
+              className={cn("nav-link w-full text-left", ceoLinkClass)}
+              aria-expanded={reportingOpen}
+              onClick={() => toggleGroup("reporting")}
+            >
+              <AssignmentOutlined className="h-4 w-4" />
+              <span className="flex-1">{title}</span>
+              <ExpandMoreOutlined className={reportingOpen ? "rotate-180" : ""} fontSize="small" />
+            </button>
+          )}
+          {!compact && reportingOpen && (
+            <div className="report-nav-children">
+              {reportingLinks.map((link) =>
+                link.view === "monthly" ? (
+                  <Link
+                    key="monthly"
+                    to="/reports"
+                    className={pathname === "/reports" ? "active" : ""}
+                    onClick={close}
+                  >
+                    {link.label}
+                  </Link>
+                ) : (
+                  <Link
+                    key={link.view}
+                    to="/reporting"
+                    search={{ view: link.view }}
+                    className={
+                      pathname === "/reporting" && reportingView === link.view ? "active" : ""
+                    }
+                    onClick={close}
+                  >
+                    {link.label}
+                  </Link>
+                ),
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+    if (ceoNav && item.to === "/clients") {
+      const children = visible.filter(
+        (entry) => entry.to === "/clients" || entry.to === "/client-requests",
+      );
+      return (
+        <div key="client">
+          {compact ? (
+            <Link to="/clients" title="Client" className="nav-link" onClick={close}>
+              <Briefcase className="h-4 w-4" />
+            </Link>
+          ) : (
+            <button
+              className={cn("nav-link w-full text-left", ceoLinkClass)}
+              aria-expanded={clientOpen}
+              onClick={() => toggleGroup("client")}
+            >
+              <Briefcase className="h-4 w-4" />
+              <span className="flex-1">Client</span>
+              <ExpandMoreOutlined className={clientOpen ? "rotate-180" : ""} fontSize="small" />
+            </button>
+          )}
+          {!compact && clientOpen && (
+            <div className="report-nav-children">
+              {children.map((entry) => (
+                <Link
+                  key={entry.to}
+                  to={entry.to}
+                  className={pathname.startsWith(entry.to) ? "active" : ""}
+                  onClick={close}
+                >
+                  {entry.label}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+    return (
+      <Link
+        key={item.to}
+        to={item.to}
+        title={compact ? label : undefined}
+        onClick={close}
+        activeOptions={{ exact: item.to === "/" }}
+        className={cn(
+          "flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
+          ceoLinkClass,
+        )}
+        activeProps={{ className: activeClass }}
+      >
+        <item.icon className="h-4 w-4 shrink-0" />
+        {!compact && label}
+      </Link>
+    );
+  };
   return (
     <div className="flex min-h-screen bg-background text-foreground">
       {mobileOpen && (
@@ -138,19 +288,19 @@ export function AppShell({ children }: { children: ReactNode }) {
         className={cn(
           "top-0 z-40 h-screen shrink-0 flex-col overflow-y-auto bg-sidebar text-sidebar-foreground md:sticky md:flex",
           mobileOpen ? "fixed left-0 flex w-60" : "hidden",
-          compact ? "md:w-16" : "md:w-56",
+          compact ? "md:w-16" : ceoNav ? "md:w-61" : "md:w-56",
         )}
       >
-        <div className={cn("pb-6 pt-6", compact ? "px-2" : "px-5")}>
+        <div className={cn("pb-6 pt-6", compact ? "px-2" : ceoNav ? "px-4" : "px-5")}>
           {!compact ? (
             <>
               <Link
                 to="/"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Amsol Ops home"
-                className="inline-flex items-center rounded-md bg-white px-3 py-1.5"
+                className="inline-flex h-11.5 max-w-full items-center rounded-[10px] bg-white px-2.75"
               >
-                <img src="/favicon.png" alt="Amsol" className="h-8 w-auto object-contain" />
+                <img src="/amsol-logo.png" alt="Amsol" className="h-9 w-auto object-contain" />
               </Link>
               <div className="mt-3 text-xs text-sidebar-foreground/70">{settings.company}</div>
             </>
@@ -164,92 +314,88 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           )}
         </div>
-        <nav aria-label="Main navigation" className="flex-1 space-y-0.5 px-3">
-          {visible.map((item) =>
-            item.to === "/reporting" ? (
-              <div key="reporting">
-                {compact ? (
-                  <Link
-                    to="/reporting"
-                    title="Reporting"
-                    className="nav-link"
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    <AssignmentOutlined className="h-4 w-4" />
-                  </Link>
-                ) : (
-                  <button
-                    className="nav-link w-full text-left"
-                    aria-expanded={reportingOpen}
-                    onClick={() => setReportingOpen(!reportingOpen)}
-                  >
-                    <AssignmentOutlined className="h-4 w-4" />
-                    <span className="flex-1">Reporting</span>
-                    <ExpandMoreOutlined
-                      className={reportingOpen ? "rotate-180" : ""}
-                      fontSize="small"
-                    />
-                  </button>
-                )}
-                {!compact && reportingOpen && (
-                  <div className="report-nav-children">
-                    {reportingLinks.map((link) =>
-                      link.view === "monthly" ? (
-                        <Link
-                          key="monthly"
-                          to="/reports"
-                          className={pathname === "/reports" ? "active" : ""}
-                          onClick={() => setMobileOpen(false)}
-                        >
-                          {link.label}
-                        </Link>
-                      ) : (
-                        <Link
-                          key={link.view}
-                          to="/reporting"
-                          search={{ view: link.view }}
-                          className={
-                            pathname === "/reporting" && reportingView === link.view ? "active" : ""
-                          }
-                          onClick={() => setMobileOpen(false)}
-                        >
-                          {link.label}
-                        </Link>
-                      ),
-                    )}
+        <nav
+          aria-label="Main navigation"
+          className={cn("flex-1", ceoNav ? "grid content-start gap-0.5 px-4" : "space-y-0.5 px-3")}
+        >
+          {ceoNav ? (
+            <>
+              {ceoSections.map((section) => {
+                const items = section.items.flatMap((to) => {
+                  const found = visible.find((item) => item.to === to);
+                  return found ? [found] : [];
+                });
+                if (!items.length) return null;
+                if (section.label === "Other modules" && !compact)
+                  return (
+                    <div key={section.label} className="mt-2">
+                      <button
+                        className={cn("nav-link w-full text-left", ceoLinkClass)}
+                        aria-expanded={modulesOpen}
+                        onClick={() => toggleGroup("modules")}
+                      >
+                        <AppsOutlined className="h-4 w-4" />
+                        <span className="flex-1">Other modules</span>
+                        <ExpandMoreOutlined
+                          className={modulesOpen ? "rotate-180" : ""}
+                          fontSize="small"
+                        />
+                      </button>
+                      {modulesOpen && (
+                        <div className="report-nav-children">
+                          {items.map((entry) => (
+                            <Link
+                              key={entry.to}
+                              to={entry.to}
+                              className={pathname.startsWith(entry.to) ? "active" : ""}
+                              onClick={close}
+                            >
+                              {entry.label}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                return (
+                  <div key={section.label} className="grid gap-0.5">
+                    {!compact && <div className={ceoLabelClass}>{section.label}</div>}
+                    {items.map(renderItem)}
                   </div>
-                )}
+                );
+              })}
+              <div className="grid gap-0.5">
+                {!compact && <div className={ceoLabelClass}>Administration</div>}
+                <Link
+                  to="/admin"
+                  onClick={() => setMobileOpen(false)}
+                  className={cn("nav-link", ceoLinkClass)}
+                  activeProps={{
+                    className: "bg-sidebar-accent !text-sidebar-foreground font-medium",
+                  }}
+                  title="Settings"
+                >
+                  <Settings className="h-4 w-4" />
+                  {!compact && "Settings"}
+                </Link>
+                <Link
+                  to="/settings"
+                  onClick={() => setMobileOpen(false)}
+                  className={cn("nav-link", ceoLinkClass)}
+                  activeProps={{
+                    className: "bg-sidebar-accent !text-sidebar-foreground font-medium",
+                  }}
+                  title="My account"
+                >
+                  <Users className="h-4 w-4" />
+                  {!compact && "My account"}
+                </Link>
               </div>
-            ) : (
-              <Link
-                key={item.to}
-                to={item.to}
-                title={compact ? item.label : undefined}
-                onClick={() => setMobileOpen(false)}
-                activeOptions={{ exact: item.to === "/" }}
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
-                activeProps={{
-                  className: "bg-sidebar-accent !text-sidebar-foreground font-medium",
-                }}
-              >
-                <item.icon className="h-4 w-4 shrink-0" />
-                {!compact && item.label}
-              </Link>
-            ),
+            </>
+          ) : (
+            visible.map(renderItem)
           )}
-          {account?.role !== "system_admin" && mode === "ceo" && (
-            <Link
-              to="/admin"
-              onClick={() => setMobileOpen(false)}
-              className="nav-link"
-              activeProps={{ className: "bg-sidebar-accent !text-sidebar-foreground font-medium" }}
-              title="Settings"
-            >
-              <Settings className="h-4 w-4" />
-              {!compact && "Settings"}
-            </Link>
-          )}
-          {account?.role !== "system_admin" && (
+          {!ceoNav && account?.role !== "system_admin" && (
             <Link
               to="/settings"
               onClick={() => setMobileOpen(false)}
@@ -289,7 +435,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
           <Button
             variant="ghost"
-            className="w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
+            className="w-full justify-start bg-sidebar-accent text-sidebar-foreground hover:bg-sidebar-accent/80 hover:text-sidebar-foreground"
             onClick={signOut}
             aria-label="Sign out"
           >

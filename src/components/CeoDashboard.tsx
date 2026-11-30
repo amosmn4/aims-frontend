@@ -22,6 +22,7 @@ import {
 import { useWorkspace } from "@/lib/workspace";
 import { ModuleSummaries } from "./ModuleSummaries";
 import { useRole } from "@/lib/role";
+import { cn } from "@/lib/utils";
 import { compactKes, fmtKes } from "@/lib/business";
 import {
   financeForBusiness,
@@ -783,13 +784,16 @@ export function CeoDashboard() {
               { to: "/reports", label: "Review reports", icon: FileText },
               { to: "/businesses", label: "Finance overview", icon: Building2 },
               { to: "/tasks", label: "Open tasks", icon: CheckSquare },
-            ].map(({ to, label, icon: Icon }) => (
+            ].map(({ to, label, icon: Icon }, index) => (
               <Link
                 key={to}
                 to={to}
-                className="rounded-lg border p-2.5 text-[10px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary/[0.03]"
+                className={cn(
+                  "rounded-lg p-2.5 text-[10px] font-semibold text-white transition-opacity hover:opacity-90",
+                  index < 2 ? "bg-primary" : "bg-brand-grey",
+                )}
               >
-                <Icon className="mb-2 h-4 w-4 text-primary" />
+                <Icon className="mb-2 h-4 w-4" />
                 {label}
               </Link>
             ))}

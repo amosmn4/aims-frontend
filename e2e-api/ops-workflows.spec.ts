@@ -98,7 +98,7 @@ test("weekly work and subtasks flow into a scheduled monthly draft and the CEO r
   await page.getByText("Details", { exact: true }).click();
   await expect(page.getByRole("checkbox", { name: "Check input", exact: true })).toBeChecked();
   await page.goto("/reports");
-  await page.getByRole("button", { name: "Submit report", exact: true }).click();
+  await page.getByRole("button", { name: "Monthly report", exact: true }).click();
   dialog = page.getByRole("dialog");
   await dialog.getByLabel("Report title", { exact: true }).fill(reportName);
   await dialog
@@ -125,7 +125,7 @@ test("weekly work and subtasks flow into a scheduled monthly draft and the CEO r
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: "Submit report", exact: true })
+    .getByRole("button", { name: "Submit monthly report", exact: true })
     .click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await ceo.reload();

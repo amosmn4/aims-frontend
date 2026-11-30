@@ -26,6 +26,7 @@ export function DeliverableControls({
   disabled = false,
   onChange,
   onDelegate,
+  compact = false,
 }: {
   title: string;
   status: DeliverableStatus;
@@ -34,6 +35,7 @@ export function DeliverableControls({
   disabled?: boolean;
   onChange?: ((status: DeliverableStatus, date?: string) => void) | undefined;
   onDelegate?: (() => void) | undefined;
+  compact?: boolean;
 }) {
   const [postponing, setPostponing] = useState(false);
   const dates = deliverableDates(week);
@@ -44,6 +46,18 @@ export function DeliverableControls({
     date >= dates.min &&
     date <= dates.max &&
     !Number.isNaN(Date.parse(`${date}T12:00:00Z`));
+  const choose = (choice: DeliverableStatus) => {
+    if (status === choice) {
+      onChange?.("pending");
+      return;
+    }
+    if (choice === "postponed") {
+      setDate(targetDate ?? dates.forward);
+      setPostponing(true);
+      return;
+    }
+    onChange?.(choice, choice === "forwarded" ? dates.forward : undefined);
+  };
   return (
     <>
       <span
@@ -56,9 +70,10 @@ export function DeliverableControls({
         {actions
           .filter(
             (action) =>
-              editable ||
-              action.status === status ||
-              (status === "pending" && action.status === "completed"),
+              (!compact || !onChange || action.status === "completed") &&
+              (editable ||
+                action.status === status ||
+                (status === "pending" && action.status === "completed")),
           )
           .map(({ status: choice, label, Icon }) => (
             <label
@@ -72,23 +87,48 @@ export function DeliverableControls({
                 aria-label={choice === "completed" ? title : `${label}: ${title}`}
                 checked={status === choice}
                 disabled={!editable || status === "delegated"}
-                onChange={() => {
-                  if (status === choice) {
-                    onChange?.("pending");
-                    return;
-                  }
-                  if (choice === "postponed") {
-                    setDate(targetDate ?? dates.forward);
-                    setPostponing(true);
-                    return;
-                  }
-                  onChange?.(choice, choice === "forwarded" ? dates.forward : undefined);
-                }}
+                onChange={() => choose(choice)}
               />
               <Icon fontSize="inherit" />
             </label>
           ))}
-        {(onDelegate || status === "delegated") && (
+        {compact && onChange && (
+          <select
+            className="deliverable-more-actions"
+            aria-label={`More actions for ${title}`}
+            value=""
+            disabled={!editable || status === "delegated"}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value === "delegate") onDelegate?.();
+              else if (value) choose(value as DeliverableStatus);
+            }}
+          >
+            <option value="">More actions</option>
+            {actions
+              .filter((action) => action.status !== "completed")
+              .map((action) => (
+                <option key={action.status} value={action.status}>
+                  {action.label}
+                </option>
+              ))}
+            {onDelegate && (
+              <option
+                value="delegate"
+                disabled={[
+                  "completed",
+                  "cancelled",
+                  "forwarded",
+                  "postponed",
+                  "delegated",
+                ].includes(status)}
+              >
+                Delegate
+              </option>
+            )}
+          </select>
+        )}
+        {(!compact || !onChange) && (onDelegate || status === "delegated") && (
           <button
             type="button"
             className="deliverable-action"

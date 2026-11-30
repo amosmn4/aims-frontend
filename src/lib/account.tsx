@@ -317,6 +317,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   );
 }
 
+export function useOptionalAccount() {
+  return useContext(Context);
+}
+
 export function useAccount() {
   const context = useContext(Context);
   if (!context) throw new Error("AccountProvider is required");

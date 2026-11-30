@@ -8,7 +8,15 @@ import { TaskDelegateDialog } from "./TaskDelegations";
 import { isDemo } from "@/lib/api";
 import { useRole } from "@/lib/role";
 
-export function SubtaskChecklist({ task, editable }: { task: Task; editable: boolean }) {
+export function SubtaskChecklist({
+  task,
+  editable,
+  compactActions = false,
+}: {
+  task: Task;
+  editable: boolean;
+  compactActions?: boolean;
+}) {
   const [busy, setBusy] = useState(false);
   const [delegating, setDelegating] = useState<{ id: string; description: string } | null>(null);
   const client = useQueryClient();
@@ -16,6 +24,7 @@ export function SubtaskChecklist({ task, editable }: { task: Task; editable: boo
   return (
     <div className="mt-3" aria-busy={busy}>
       <TaskDescription
+        compactActions={compactActions}
         description={task.description}
         items={task.subtasks}
         week={task.weekStart}

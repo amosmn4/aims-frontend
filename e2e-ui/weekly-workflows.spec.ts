@@ -474,6 +474,9 @@ for (const phase of ["plan", "report"] as const) {
     await expect(
       page.getByRole("heading", { name: `Color review ${phase}`, level: 1, exact: true }),
     ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Show details for Original delivery task", exact: true })
+      .click();
     const description = page.locator(".task-description").first();
     await expect(description.locator("li.deliverable-row")).toHaveCount(8);
     for (const [status, color] of Object.entries(colors)) {
@@ -487,17 +490,18 @@ for (const phase of ["plan", "report"] as const) {
     }
     const checkboxes = description.getByRole("checkbox");
     for (const checkbox of await checkboxes.all()) await expect(checkbox).toBeDisabled();
-    const strip = page.locator('td.task-status-edge[data-task-status="in_progress"]');
+    const strip = page.locator('article.task-status-edge[data-task-status="in_progress"]');
     const shape = await strip.evaluate((element) => {
       const style = getComputedStyle(element, "::before");
       return { radius: style.borderRadius, color: style.backgroundColor, width: style.width };
     });
     expect(shape).toEqual({ radius: "0px", color: colors.in_progress, width: "4px" });
     const statusAlignment = await strip.evaluate((element) => {
-      const status = element.nextElementSibling!.querySelector(".task-status-badge")!;
-      return status.getBoundingClientRect().top - element.getBoundingClientRect().top;
+      const status = element.querySelector(".compact-task-row-head > .task-status-badge")!;
+      const header = element.querySelector(".compact-task-row-head")!;
+      return status.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom;
     });
-    expect(statusAlignment).toBeLessThan(16);
+    expect(statusAlignment).toBe(true);
     await expect(page.getByText("Cancelled task", { exact: true })).toBeVisible();
     for (const width of [1366, 390]) {
       await page.setViewportSize({ width, height: 900 });
@@ -661,6 +665,9 @@ for (const phase of ["plan", "report"] as const) {
       "rgb(21, 87, 164)",
     );
     await page.getByRole("button", { name: "Save task", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Show details for Nested layout review", exact: true })
+      .click();
     const saved = page.locator(".task-description").first();
     await expect(saved.locator("li.deliverable-row")).toHaveCount(4);
     const savedLayout = await saved.evaluate((element) => {
@@ -955,7 +962,9 @@ test("accepting an incoming delegation adds it to the recipient plan", async ({ 
   await objective.fill("Keep my unsaved objectives");
   await expect(page.getByText("From Other Staff", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "Accept task", exact: true }).click();
-  await expect(page.getByText("1. Delegated follow-up", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Delegated follow-up", exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: "Accept task", exact: true })).toHaveCount(0);
   expect(state.workspace.tasks[0]!.assignee).toBe(staffId);
   await expect(objective).toHaveValue("Keep my unsaved objectives");
@@ -964,6 +973,218 @@ test("accepting an incoming delegation adds it to the recipient plan", async ({ 
       exact: false,
     }),
   ).toBeVisible();
+  expect(state.errors).toEqual([]);
+  expect(state.unknown).toEqual([]);
+});
+
+for (const phase of ["plan", "report"] as const) {
+  test(`${phase} compact list preserves every task and the current form across screen sizes`, async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date("2026-11-27T16:00:00Z"));
+    const state = await workspaceApi(page);
+    state.detail[phase] = {
+      id: `${phase}-entry`,
+      staffId,
+      weekStart: week,
+      phase,
+      version: 1,
+      submission: {
+        title: `Weekly ${phase} layout`,
+        summary: "Keep all original fields",
+        note: "Saved supporting note",
+        blockers: "Saved blocker",
+        nextWeek: "Saved next week",
+        noWorkReason: "",
+        items: Array.from({ length: 12 }, (_, index) => ({
+          id: `weekly-${index}`,
+          title: `Weekly task ${index + 1}`,
+          outcome: "",
+          status: "pending",
+          due: "2026-11-27",
+          priority: "High",
+          detail: `<ul data-type="taskList">${Array.from({ length: 4 }, (_, number) => `<li data-type="taskItem" data-did="${index}-${number}" data-status="pending" data-checked="false"><div><p>Deliverable ${number + 1}</p>${number === 0 ? `<ul data-type="taskList"><li data-type="taskItem" data-did="${index}-child" data-status="pending" data-checked="false"><div><p>Nested supporting item with a longer description that must wrap beside its actions</p></div></li></ul>` : ""}</div></li>`).join("")}</ul>`,
+        })),
+      },
+      submittedAt: null,
+      updatedAt: state.detail.now,
+      late: false,
+      reviewedAt: null,
+      reviewComment: null,
+      returnedAt: null,
+      returnComment: null,
+      editable: true,
+      counts: {},
+    };
+    await login(page, phase);
+    await expect(
+      page.getByLabel(phase === "plan" ? "Planning week" : "Reporting week", { exact: true }),
+    ).toHaveAttribute("type", "date");
+    await expect(page.getByRole("button", { name: "Apply week", exact: true })).toHaveCSS(
+      "background-color",
+      "rgb(21, 87, 164)",
+    );
+    await expect(page.locator(".compact-task-row")).toHaveCount(10);
+    await page
+      .locator(".compact-task-pagination")
+      .getByRole("button", { name: "Next", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Edit task 12", exact: true }).click();
+    await expect(
+      page.getByRole("textbox", { name: "Description for task 12", exact: true }),
+    ).toBeVisible();
+    await page.getByLabel("Task 12", { exact: true }).fill("Updated final weekly task");
+    await page.getByRole("button", { name: "Save task", exact: true }).click();
+    await page.getByRole("searchbox", { name: "Search weekly tasks" }).fill("Weekly task 1");
+    await page.getByRole("button", { name: "Show details for Weekly task 1", exact: true }).click();
+    await page
+      .getByRole("combobox", { name: "More actions for Deliverable 1", exact: true })
+      .selectOption("forwarded");
+    await expect(
+      page.getByRole("button", { name: "Undo forward: Deliverable 1", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Undo forward: Deliverable 1", exact: true }).click();
+    await page.getByRole("checkbox", { name: "Deliverable 1", exact: true }).check();
+    for (const width of [1440, 1366, 1280, 1024, 820, 768, 600, 430, 390, 360, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+      ).toBe(true);
+      await page.screenshot({
+        path: `test-results/weekly-${phase}-layout-${width}.png`,
+        fullPage: true,
+      });
+    }
+    await page.getByRole("button", { name: "Save draft", exact: true }).click();
+    await expect.poll(() => state.submissions.length).toBe(1);
+    expect(state.submissions[0]!.submission.items).toHaveLength(12);
+    expect(state.submissions[0]!.submission.items[11]!.title).toBe("Updated final weekly task");
+    expect(state.submissions[0]!.submission).toMatchObject({
+      note: "Saved supporting note",
+      blockers: "Saved blocker",
+      nextWeek: "Saved next week",
+    });
+    expect(state.submissions[0]!.submission.items[0]!.status).toBe("in_progress");
+    expect(state.errors).toEqual([]);
+    expect(state.unknown).toEqual([]);
+  });
+}
+
+test("Tasks keeps its board and opens the existing form from this week's compact view", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-11-27T16:00:00Z"));
+  const state = await workspaceApi(page);
+  state.workspace.tasks.push({
+    ...state.workspace.tasks[0]!,
+    id: "this-week-task",
+    title: "Current week task",
+    weekStart: week,
+    due: "2026-11-27",
+  });
+  state.workspace.tasks.push({
+    ...state.workspace.tasks[0]!,
+    id: "next-week-task",
+    title: "Future week task",
+    weekStart: "2026-11-30",
+    due: "2026-12-04",
+  });
+  await signIn(page, "/tasks");
+  await expect(page.getByRole("tab", { name: "All tasks", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.getByText("Existing staff task", { exact: true })).toBeVisible();
+  await expect(page.getByText("Future week task", { exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: "This week's tasks", exact: true }).click();
+  await expect(page.locator(".compact-task-row")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Current week task", exact: true })).toBeVisible();
+  await page
+    .getByRole("button", { name: "Show details for Current week task", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Forward to next week", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Delegate task", exact: true })).toBeVisible();
+  await page
+    .locator(".compact-task-actions")
+    .getByRole("button", { name: "Edit Current week task", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(
+    page.getByRole("textbox", { name: "Description / deliverables (optional)", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  for (const width of [1440, 1366, 1280, 1024, 820, 768, 600, 430, 390, 360, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+      true,
+    );
+  }
+  await page.getByRole("tab", { name: "All tasks", exact: true }).click();
+  await expect(page.getByText("Future week task", { exact: true })).toBeVisible();
+  expect(state.errors).toEqual([]);
+  expect(state.unknown).toEqual([]);
+});
+
+test("task and delegation dialogs stay usable on short screens and after rotation", async ({
+  page,
+}) => {
+  const state = await workspaceApi(page);
+  state.workspace.tasks[0]!.title =
+    "Prepare recruitment outcomes and regional client delivery documents with all supporting approvals and the final evidence for the weekly management review";
+  await page.setViewportSize({ width: 568, height: 320 });
+  await signIn(page, "/tasks");
+  await page.getByRole("button", { name: "Delegate task", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("combobox", { name: "Delegate to", exact: true }).selectOption(otherId);
+  const fits = async () => {
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+    const bounds = await dialog.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        bottom: rect.bottom,
+        width: innerWidth,
+        height: innerHeight,
+        scrollFits: element.scrollWidth <= element.clientWidth + 1,
+      };
+    });
+    expect(bounds.left).toBeGreaterThanOrEqual(-1);
+    expect(bounds.right).toBeLessThanOrEqual(bounds.width + 1);
+    expect(bounds.top).toBeGreaterThanOrEqual(0);
+    expect(bounds.bottom).toBeLessThanOrEqual(bounds.height);
+    expect(bounds.scrollFits).toBe(true);
+  };
+  await fits();
+  await dialog.getByRole("button", { name: "Send request", exact: true }).scrollIntoViewIfNeeded();
+  await expect(dialog.getByRole("button", { name: "Send request", exact: true })).toBeInViewport();
+  await dialog.getByRole("button", { name: "Close", exact: true }).first().click();
+  await page.getByRole("button", { name: "New task", exact: true }).click();
+  await expect(dialog.getByLabel("Task title", { exact: true })).toBeVisible();
+  await dialog.evaluate((element) =>
+    Promise.all(element.getAnimations().map((animation) => animation.finished)),
+  );
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+    { width: 768, height: 900 },
+    { width: 1024, height: 768 },
+    { width: 1366, height: 900 },
+    { width: 844, height: 390 },
+    { width: 568, height: 320 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await fits();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+      true,
+    );
+  }
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   expect(state.errors).toEqual([]);
   expect(state.unknown).toEqual([]);
 });

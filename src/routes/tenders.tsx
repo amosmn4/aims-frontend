@@ -104,7 +104,7 @@ function ProductionTenders() {
         <>
           <div className="mb-5 flex flex-wrap gap-2">
             <button
-              className="rounded-md border px-3 py-1 text-sm"
+              className="rounded-md px-3 py-1 text-sm"
               aria-pressed={stage === "all"}
               onClick={() => setStage("all")}
             >
@@ -114,7 +114,7 @@ function ProductionTenders() {
               <button
                 key={value}
                 aria-pressed={stage === value}
-                className={`rounded-md border px-3 py-1 text-sm ${stage === value ? "bg-muted font-semibold" : ""}`}
+                className={`rounded-md px-3 py-1 text-sm ${stage === value ? "font-semibold" : ""}`}
                 onClick={() => setStage(value)}
               >
                 {value} (
@@ -258,7 +258,7 @@ function DemoTenders() {
       />
       <div className="mb-5 flex flex-wrap gap-2">
         <button
-          className="rounded-md border px-3 py-1 text-sm"
+          className="rounded-md px-3 py-1 text-sm"
           aria-pressed={stage === "all"}
           onClick={() => setStage("all")}
         >
@@ -268,7 +268,7 @@ function DemoTenders() {
           <button
             key={value}
             aria-pressed={stage === value}
-            className={`rounded-md border px-3 py-1 text-sm ${stage === value ? "bg-muted font-semibold" : ""}`}
+            className={`rounded-md px-3 py-1 text-sm ${stage === value ? "font-semibold" : ""}`}
             onClick={() => setStage(value)}
           >
             {value} ({visible.filter((tender) => tender.stage === value).length})

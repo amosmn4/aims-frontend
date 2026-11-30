@@ -72,6 +72,13 @@ export function weeklyTitle(phase: WeeklyPhase, week: string) {
   return `${phase === "plan" ? "Weekly Work Plan" : "Weekly Progress Report"} \u2013 Week ${number}`;
 }
 
+export function uniqueItems<T extends { id: string; taskId?: string | undefined }>(items: T[]) {
+  const merged = new Map<string, T>();
+  for (const item of items)
+    merged.set(item.taskId ?? item.id, merged.get(item.taskId ?? item.id) ?? item);
+  return [...merged.values()];
+}
+
 export function planItems(detail: WeeklyDetail): WeeklyItem[] {
   const existing = detail.plan?.submission.items ?? [];
   const additional = detail.tasks.filter(
@@ -79,7 +86,7 @@ export function planItems(detail: WeeklyDetail): WeeklyItem[] {
       task.weekStart === detail.weekStart &&
       !existing.some((item) => (item.taskId ?? item.id) === task.id),
   );
-  return [
+  return uniqueItems([
     ...existing.map((item) => {
       if (!detail.plan?.submittedAt) return item;
       const task = detail.tasks.find((task) => task.id === (item.taskId ?? item.id));
@@ -109,7 +116,7 @@ export function planItems(detail: WeeklyDetail): WeeklyItem[] {
       subtasks: task.subtasks,
       requiresDeliverables: task.requiresDeliverables,
     })),
-  ];
+  ]);
 }
 
 export function reportItems(detail: WeeklyDetail): WeeklyItem[] {
@@ -150,7 +157,7 @@ export function reportItems(detail: WeeklyDetail): WeeklyItem[] {
       requiresDeliverables: task.requiresDeliverables,
     }));
   const saved = detail.report?.submission.items ?? [];
-  return [
+  return uniqueItems([
     ...saved.map((item) => {
       const task = detail.tasks.find((row) => row.id === (item.taskId ?? item.id));
       const plan = planned.find((row) => (row.taskId ?? row.id) === (item.taskId ?? item.id));
@@ -174,7 +181,7 @@ export function reportItems(detail: WeeklyDetail): WeeklyItem[] {
     ...[...planned, ...additional].filter(
       (item) => !saved.some((row) => (row.taskId ?? row.id) === (item.taskId ?? item.id)),
     ),
-  ];
+  ]);
 }
 export type WeeklySettings = {
   startWeek: string;

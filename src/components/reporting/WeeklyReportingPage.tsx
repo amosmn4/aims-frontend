@@ -100,9 +100,11 @@ export function WeeklyReportingPage({
             : "Report against your weekly tasks. Explain outcomes and blockers."
         }
         action={
-          <ReportingTag status={schedule ? "scheduled" : weeklyStatus(entry ?? null)}>
-            {schedule ? "Scheduled" : weeklyStatus(entry ?? null)}
-          </ReportingTag>
+          <span className="weekly-submission-status">
+            <ReportingTag status={schedule ? "scheduled" : weeklyStatus(entry ?? null)}>
+              {schedule ? "Scheduled" : weeklyStatus(entry ?? null)}
+            </ReportingTag>
+          </span>
         }
       />
       {query.isPending && <p role="status">Loading weekly {phase}...</p>}
@@ -150,10 +152,10 @@ export function WeeklyReportingPage({
           )}
           {entry?.submittedAt && !entry.editable ? (
             <>
-              <label className="field">
-                Reporting week
+              <label className="field weekly-week-picker">
+                {phase === "plan" ? "Planning week" : "Reporting week"}
                 <input
-                  aria-label="Reporting week"
+                  aria-label={phase === "plan" ? "Planning week" : "Reporting week"}
                   type="date"
                   value={weekInput}
                   onChange={(event) => setWeekInput(event.target.value)}
@@ -179,7 +181,7 @@ export function WeeklyReportingPage({
                   {entry?.submittedAt && (
                     <button
                       type="button"
-                      className="btn secondary sm"
+                      className="btn neutral sm"
                       disabled={busy || !entry.editable}
                       onClick={() => void action("recall")}
                     >

@@ -10,6 +10,7 @@ import { useAccount } from "@/lib/account";
 import { api } from "@/lib/api";
 import { meta } from "@/lib/meta";
 import type { WeeklyReadiness } from "@/lib/weekly";
+import { AiSettingsCard } from "@/components/AiSettingsCard";
 
 export const Route = createFileRoute("/system-admin")({
   head: () => ({
@@ -227,6 +228,7 @@ function SystemAdmin() {
             </div>
           )}
         </Card>
+        <AiSettingsCard />
       </div>
     </div>
   );

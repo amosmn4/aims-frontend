@@ -3,12 +3,13 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import AddOutlined from "@mui/icons-material/AddOutlined";
 import CloseOutlined from "@mui/icons-material/CloseOutlined";
+import EditOutlined from "@mui/icons-material/EditOutlined";
+import { CompactTaskList } from "@/components/CompactTaskList";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { confirmDialog } from "@/production/components/confirm-dialog";
 import { api, isDemo } from "@/lib/api";
 import { TaskDescription } from "@/components/TaskDescription";
-import { TaskStatusBadge } from "@/components/TaskStatusBadge";
 import { TaskDelegateDialog } from "@/components/TaskDelegations";
 import type { Task } from "@/lib/data";
 import { documentSchema } from "@/lib/models";
@@ -18,6 +19,8 @@ import { uploadDocument } from "@/lib/file-storage";
 import { SubmissionSchedule } from "@/components/SubmissionSchedule";
 import { UploadField } from "@/components/UploadField";
 import { RichTextEditor } from "@/production/features/marketing/rich-text-editor";
+import { AiCheck, AiDeliverables, AiFieldHelp, AiPlanOrganizer } from "./WeeklyAi";
+import { deliverablesHtml, type AiPlanTask } from "@/lib/weekly-ai";
 import {
   taskDescription,
   checklistProgress,
@@ -216,6 +219,32 @@ export function WeeklyEditor({
       onClose();
     }
   };
+  const addAiTasks = (tasks: AiPlanTask[]) =>
+    setForm((current) => {
+      const titles = new Set(
+        current.items.map((item) => plainText(item.title).trim().toLowerCase()),
+      );
+      const due = new Date(new Date(`${detail.weekStart}T12:00:00Z`).getTime() + 4 * 86400000)
+        .toISOString()
+        .slice(0, 10);
+      return {
+        ...current,
+        items: [
+          ...current.items,
+          ...tasks
+            .filter((task) => !titles.has(task.title.trim().toLowerCase()))
+            .map((task) => ({
+              id: crypto.randomUUID(),
+              title: task.title.trim(),
+              detail: task.deliverables.length ? deliverablesHtml(task.deliverables) : "",
+              requiresDeliverables: true,
+              due,
+              priority: task.priority,
+              status: "planned" as const,
+            })),
+        ],
+      };
+    });
   const updateItem = (id: string, value: Partial<WeeklyItem>) =>
     setForm((current) => ({
       ...current,
@@ -261,8 +290,7 @@ export function WeeklyEditor({
   const addTaskButton = (
     <Button
       type="button"
-      variant="outline"
-      className="btn soft sm"
+      className="btn primary sm"
       size="sm"
       disabled={busy || !!editingItemId || form.items.length >= 100}
       onClick={() => {
@@ -354,6 +382,30 @@ export function WeeklyEditor({
     setTaskBeforeEdit(null);
     setTaskToAdd("");
   };
+  const delegateDeliverable = (item: WeeklyItem, id: string, description: string) => {
+    if (!plainText(item.title).trim()) {
+      toast.error("Enter a task title before delegating.");
+      return;
+    }
+    const original = tasks?.find((task) => task.id === (item.taskId ?? item.id));
+    setDelegatingDeliverable({
+      id,
+      task: {
+        ...original,
+        id: item.taskId ?? item.id,
+        title: item.title,
+        description,
+        assignee: detail.person.id,
+        project: original?.project ?? "",
+        weekStart: detail.weekStart,
+        due: item.due ?? detail.weekEnd,
+        priority: item.priority ?? "Medium",
+        source: item.source ?? "planned",
+        business: item.business ?? "b0",
+        status: checklistStatus(description, "To do"),
+      },
+    });
+  };
   const content = (
     <>
       {!inline && (
@@ -366,7 +418,7 @@ export function WeeklyEditor({
           </DialogDescription>
         </DialogHeader>
       )}
-      <form onSubmit={submit} className="space-y-4">
+      <form onSubmit={submit} className="weekly-workflow-form space-y-5">
         {(entry?.version ?? 0) > version && !mutation.isPending && (
           <div role="status" className="rounded-lg border bg-muted/20 p-3 text-sm">
             Saved changes are available. Your current edits are kept here.
@@ -389,7 +441,7 @@ export function WeeklyEditor({
             </Button>
           </div>
         )}
-        <div className="formgrid">
+        <div className="weekly-workflow-heading">
           <label className="field-label">
             {phase === "plan" ? "Plan title" : "Report title"}
             <input
@@ -403,10 +455,10 @@ export function WeeklyEditor({
             />
           </label>
           {onWeekChange ? (
-            <label className="field-label w-fit">
-              Week to prepare
+            <label className="field-label weekly-week-picker">
+              {phase === "plan" ? "Planning week" : "Reporting week"}
               <input
-                aria-label="Week to prepare"
+                aria-label={phase === "plan" ? "Planning week" : "Reporting week"}
                 className="field-input"
                 type="date"
                 value={weekInput}
@@ -429,16 +481,34 @@ export function WeeklyEditor({
             <p className="text-sm text-muted-foreground">Week of {detail.weekStart}</p>
           )}
         </div>
-        <label className="field-label">
-          {phase === "plan" ? "Weekly objective" : "Executive summary"}
-          <textarea
-            className="field-input min-h-20"
-            maxLength={5000}
-            value={form.summary}
-            disabled={busy}
-            onChange={(event) => setForm({ ...form, summary: event.target.value })}
-          />
-        </label>
+        <details className="weekly-workflow-section" open>
+          <summary>Overview</summary>
+          <div className="weekly-workflow-section-content space-y-2">
+            <label className="field-label">
+              {phase === "plan" ? "Weekly objective" : "Executive summary"}
+              <textarea
+                className="field-input min-h-20"
+                maxLength={5000}
+                value={form.summary}
+                disabled={busy}
+                onChange={(event) => setForm({ ...form, summary: event.target.value })}
+              />
+            </label>
+            <AiFieldHelp
+              value={form.summary}
+              disabled={busy}
+              onApply={(summary) => setForm((current) => ({ ...current, summary }))}
+              suggest={() => ({
+                job: "suggest",
+                field: "summary",
+                week: detail.weekStart,
+                phase,
+                text: form.summary,
+              })}
+              rephrase={(text) => ({ job: "rephrase", field: "summary", text })}
+            />
+          </div>
+        </details>
         {entry?.returnComment && (
           <p className="rounded-lg border bg-muted p-3 text-sm">
             Correction requested: {entry.returnComment}
@@ -467,7 +537,15 @@ export function WeeklyEditor({
                     <option value="">Choose existing task</option>
                     {detail.tasks
                       .filter(
-                        (task) => !form.items.some((item) => (item.taskId ?? item.id) === task.id),
+                        (task) =>
+                          task.status !== "Done" &&
+                          task.status !== "Cancelled" &&
+                          !form.items.some(
+                            (item) =>
+                              (item.taskId ?? item.id) === task.id ||
+                              plainText(item.title).trim().toLowerCase() ===
+                                task.title.trim().toLowerCase(),
+                          ),
                       )
                       .map((task) => (
                         <option key={task.id} value={task.id}>
@@ -487,6 +565,9 @@ export function WeeklyEditor({
                 </div>
               )}
               {!editingItemId && addTaskButton}
+              {phase === "plan" && !editingItemId && (
+                <AiPlanOrganizer week={detail.weekStart} disabled={busy} onAdd={addAiTasks} />
+              )}
               {phase === "report" && (
                 <span className="text-muted-foreground">
                   {completed} of {form.items.length} done
@@ -494,104 +575,10 @@ export function WeeklyEditor({
               )}
             </div>
           </div>
-          {!form.items.length && (
-            <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-              {phase === "plan"
-                ? "Add your first task below."
-                : "No tasks for this week yet. You can add work you did below."}
-            </p>
-          )}
-          {[...form.items]
-            .sort(
-              (left, right) =>
-                Number(right.id === editingItemId) - Number(left.id === editingItemId),
-            )
+          {form.items
+            .filter((item) => item.id === editingItemId)
             .map((item) => {
               const index = form.items.findIndex((row) => row.id === item.id);
-              if (item.id !== editingItemId) {
-                const progress = checklistProgress(item.detail);
-                const storedTask = tasks?.find(
-                  (task) =>
-                    task.id === (item.taskId ?? item.id) && task.assignee === detail.person.id,
-                );
-                return (
-                  <div
-                    key={item.id}
-                    className="weekly-task-card task-status-edge"
-                    data-task-status={taskStatusKey(item.status)}
-                  >
-                    <div className="weekly-task-card-head">
-                      <div>
-                        <strong>
-                          {index + 1}. {item.title}
-                        </strong>
-                        <div className="mt-2">
-                          <TaskStatusBadge status={item.status} />
-                        </div>
-                        <p>
-                          {item.due ? `Due ${item.due} | ` : ""}
-                          {item.priority ?? "Medium"} priority |{" "}
-                          {progress.total
-                            ? `${progress.done}/${progress.total} completed`
-                            : item.status.replaceAll("_", " ")}
-                        </p>
-                        {progress.total > 0 && <p>{checklistSummary(item.detail)}</p>}
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={busy || !!editingItemId}
-                          onClick={() => {
-                            setTaskBeforeEdit(structuredClone(item));
-                            setEditingItemId(item.id);
-                          }}
-                        >
-                          Edit task {index + 1}
-                        </Button>
-                        {storedTask &&
-                          !isDemo &&
-                          !["Done", "Cancelled"].includes(storedTask.status) && (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              disabled={busy || !!editingItemId}
-                              onClick={() => setDelegating(storedTask)}
-                            >
-                              Delegate task
-                            </Button>
-                          )}
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          aria-label={`Remove task ${index + 1}`}
-                          disabled={busy || !!editingItemId}
-                          onClick={() =>
-                            setForm((current) => ({
-                              ...current,
-                              items: current.items.filter((row) => row.id !== item.id),
-                            }))
-                          }
-                        >
-                          Remove
-                        </Button>
-                      </div>
-                    </div>
-                    {item.detail && (
-                      <details className="mt-2 text-sm">
-                        <summary>Task details</summary>
-                        <TaskDescription description={item.detail} />
-                      </details>
-                    )}
-                    {phase === "report" && item.outcome && (
-                      <p className="mt-2 text-sm">Outcome: {item.outcome}</p>
-                    )}
-                  </div>
-                );
-              }
               return (
                 <div
                   key={item.id}
@@ -711,32 +698,7 @@ export function WeeklyEditor({
                         ariaLabel={`Description for task ${index + 1}`}
                         onDelegate={
                           !isDemo
-                            ? (id, description) => {
-                                if (!plainText(item.title).trim()) {
-                                  toast.error("Enter a task title before delegating.");
-                                  return;
-                                }
-                                const original = tasks?.find(
-                                  (task) => task.id === (item.taskId ?? item.id),
-                                );
-                                setDelegatingDeliverable({
-                                  id,
-                                  task: {
-                                    ...original,
-                                    id: item.taskId ?? item.id,
-                                    title: item.title,
-                                    description,
-                                    assignee: detail.person.id,
-                                    project: original?.project ?? "",
-                                    weekStart: detail.weekStart,
-                                    due: item.due ?? detail.weekEnd,
-                                    priority: item.priority ?? "Medium",
-                                    source: item.source ?? "planned",
-                                    business: item.business ?? "b0",
-                                    status: checklistStatus(description, "To do"),
-                                  },
-                                });
-                              }
+                            ? (id, description) => delegateDeliverable(item, id, description)
                             : undefined
                         }
                         value={item.detail}
@@ -748,6 +710,17 @@ export function WeeklyEditor({
                             status: checklistProgress(detail).total
                               ? taskOutcome(checklistStatus(detail, "To do"))
                               : item.status,
+                          })
+                        }
+                      />
+                      <AiDeliverables
+                        title={plainText(item.title)}
+                        detail={item.detail}
+                        disabled={busy}
+                        onApply={(titles) =>
+                          updateItem(item.id, {
+                            detail: item.detail + deliverablesHtml(titles),
+                            subtasks: [],
                           })
                         }
                       />
@@ -808,6 +781,98 @@ export function WeeklyEditor({
                 </div>
               );
             })}
+          {(form.items.length > (editingItemId ? 1 : 0) || !editingItemId) && (
+            <CompactTaskList
+              items={form.items.filter((item) => item.id !== editingItemId)}
+              metadata={(item) =>
+                `Task ${form.items.findIndex((row) => row.id === item.id) + 1} | ${item.source?.replaceAll("_", " ") ?? "Weekly work"}`
+              }
+              renderActions={(item) => (
+                <button
+                  type="button"
+                  className="compact-task-icon filled"
+                  aria-label={`Edit task ${form.items.findIndex((row) => row.id === item.id) + 1}`}
+                  title="Edit task"
+                  disabled={busy || !!editingItemId}
+                  onClick={() => {
+                    setTaskBeforeEdit(structuredClone(item));
+                    setEditingItemId(item.id);
+                  }}
+                >
+                  <EditOutlined fontSize="small" />
+                </button>
+              )}
+              renderDetails={(item) => {
+                const index = form.items.findIndex((row) => row.id === item.id);
+                const storedTask = tasks?.find(
+                  (task) =>
+                    task.id === (item.taskId ?? item.id) && task.assignee === detail.person.id,
+                );
+                return (
+                  <div className="space-y-3">
+                    <TaskDescription
+                      compactActions
+                      description={item.detail}
+                      week={detail.weekStart}
+                      disabled={busy || !!editingItemId}
+                      onChange={(description) =>
+                        updateItem(item.id, {
+                          detail: description,
+                          subtasks: [],
+                          status: checklistProgress(description).total
+                            ? taskOutcome(checklistStatus(description, "To do"))
+                            : item.status,
+                        })
+                      }
+                      onDelegate={
+                        !isDemo
+                          ? (id, description) => delegateDeliverable(item, id, description)
+                          : undefined
+                      }
+                    />
+                    {checklistProgress(item.detail).total > 0 && (
+                      <p className="text-xs text-muted-foreground">
+                        Forwarding and postponement take effect when you submit this {phase}.
+                      </p>
+                    )}
+                    {phase === "report" && item.outcome && (
+                      <p className="text-sm">Outcome: {item.outcome}</p>
+                    )}
+                    <div className="flex flex-wrap gap-2 border-t pt-3">
+                      {storedTask &&
+                        !isDemo &&
+                        !["Done", "Cancelled"].includes(storedTask.status) && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            className="bg-brand-grey text-white hover:bg-brand-grey/90"
+                            disabled={busy || !!editingItemId}
+                            onClick={() => setDelegating(storedTask)}
+                          >
+                            Delegate task
+                          </Button>
+                        )}
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        aria-label={`Remove task ${index + 1}`}
+                        disabled={busy || !!editingItemId}
+                        onClick={() =>
+                          setForm((current) => ({
+                            ...current,
+                            items: current.items.filter((row) => row.id !== item.id),
+                          }))
+                        }
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  </div>
+                );
+              }}
+            />
+          )}
           {form.items.length > 0 && !editingItemId && (
             <div className="flex justify-end pt-2">{addTaskButton}</div>
           )}
@@ -818,40 +883,81 @@ export function WeeklyEditor({
             </p>
           )}
         </div>
-        {phase === "report" && (
-          <label className="field-label">
-            Challenges and blockers
-            <textarea
-              className="field-input min-h-20"
-              maxLength={5000}
-              value={form.blockers ?? ""}
+        <details className="weekly-workflow-section">
+          <summary>Notes and supporting information</summary>
+          <div className="weekly-workflow-section-content space-y-4">
+            {phase === "report" && (
+              <div className="space-y-2">
+                <label className="field-label">
+                  Challenges and blockers
+                  <textarea
+                    className="field-input min-h-20"
+                    maxLength={5000}
+                    value={form.blockers ?? ""}
+                    disabled={busy}
+                    onChange={(event) => setForm({ ...form, blockers: event.target.value })}
+                  />
+                </label>
+                <AiFieldHelp
+                  value={form.blockers ?? ""}
+                  disabled={busy}
+                  onApply={(blockers) => setForm((current) => ({ ...current, blockers }))}
+                  suggest={() => ({
+                    job: "suggest",
+                    field: "blockers",
+                    week: detail.weekStart,
+                    phase,
+                    text: form.blockers ?? "",
+                  })}
+                  rephrase={(text) => ({ job: "rephrase", field: "blockers", text })}
+                />
+              </div>
+            )}
+            {phase === "report" && (
+              <div className="space-y-2">
+                <label className="field-label">
+                  Next week's priorities
+                  <textarea
+                    className="field-input min-h-20"
+                    maxLength={5000}
+                    value={form.nextWeek ?? ""}
+                    disabled={busy}
+                    onChange={(event) => setForm({ ...form, nextWeek: event.target.value })}
+                  />
+                </label>
+                <AiFieldHelp
+                  value={form.nextWeek ?? ""}
+                  disabled={busy}
+                  onApply={(nextWeek) => setForm((current) => ({ ...current, nextWeek }))}
+                  suggest={() => ({
+                    job: "suggest",
+                    field: "nextWeek",
+                    week: detail.weekStart,
+                    phase,
+                    text: form.nextWeek ?? "",
+                  })}
+                  rephrase={(text) => ({ job: "rephrase", field: "nextWeek", text })}
+                />
+              </div>
+            )}
+            <label className="field-label">
+              Notes (optional)
+              <textarea
+                className="field-input min-h-20"
+                maxLength={5000}
+                value={form.note ?? ""}
+                disabled={busy}
+                onChange={(event) => setForm({ ...form, note: event.target.value })}
+              />
+            </label>
+            <AiFieldHelp
+              value={form.note ?? ""}
               disabled={busy}
-              onChange={(event) => setForm({ ...form, blockers: event.target.value })}
+              onApply={(note) => setForm((current) => ({ ...current, note }))}
+              rephrase={(text) => ({ job: "rephrase", field: "note", text })}
             />
-          </label>
-        )}
-        {phase === "report" && (
-          <label className="field-label">
-            Next week's priorities
-            <textarea
-              className="field-input min-h-20"
-              maxLength={5000}
-              value={form.nextWeek ?? ""}
-              disabled={busy}
-              onChange={(event) => setForm({ ...form, nextWeek: event.target.value })}
-            />
-          </label>
-        )}
-        <label className="field-label">
-          Notes (optional)
-          <textarea
-            className="field-input min-h-20"
-            maxLength={5000}
-            value={form.note ?? ""}
-            disabled={busy}
-            onChange={(event) => setForm({ ...form, note: event.target.value })}
-          />
-        </label>
+          </div>
+        </details>
         <details className="rounded-lg border p-3 text-sm">
           <summary className="cursor-pointer font-medium">
             Attachments
@@ -933,8 +1039,19 @@ export function WeeklyEditor({
             now.
           </p>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
-          <div>{startActions}</div>
+        <AiCheck
+          disabled={busy || !!editingItemId}
+          request={() => ({ job: "check", week: detail.weekStart, phase, submission: form })}
+        />
+        <div className="weekly-workflow-footer flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+          <div className="flex flex-wrap items-center gap-3">
+            {startActions}
+            {dirty && (
+              <span role="status" className="weekly-workflow-dirty text-xs text-muted-foreground">
+                Unsaved changes
+              </span>
+            )}
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"

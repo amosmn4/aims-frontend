@@ -172,7 +172,7 @@ export function StaffReportingDashboard() {
                 </small>
               </div>
               <Link
-                className="btn secondary sm"
+                className="btn primary sm"
                 to="/reporting"
                 search={{ view: "weekly-plan", week }}
               >
@@ -220,7 +220,7 @@ export function StaffReportingDashboard() {
           <ReportingPanel
             title="Recent activity"
             action={
-              <Link className="btn secondary sm" to="/reporting" search={{ view: "submissions" }}>
+              <Link className="btn neutral sm" to="/reporting" search={{ view: "submissions" }}>
                 Full history
               </Link>
             }
@@ -263,18 +263,18 @@ export function StaffReportingDashboard() {
           </ReportingPanel>
           <ReportingPanel title="Quick actions">
             <div className="quickactions">
-              <Link className="btn soft" to="/reporting" search={{ view: "weekly-plan", week }}>
+              <Link className="btn primary" to="/reporting" search={{ view: "weekly-plan", week }}>
                 <AddOutlined fontSize="inherit" /> Add task to this week
               </Link>
               <Link
-                className="btn secondary"
+                className="btn primary"
                 to="/reporting"
                 search={{ view: "weekly-report", week }}
               >
                 Prepare weekly report
               </Link>
               <button
-                className="btn secondary"
+                className="btn neutral"
                 disabled={!data.plan?.submittedAt || !data.plan.editable}
                 onClick={() => void recall()}
               >

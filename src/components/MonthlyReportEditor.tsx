@@ -12,6 +12,7 @@ import { UploadField } from "./UploadField";
 import { SubmissionSchedule } from "./SubmissionSchedule";
 import { checklistProgress, taskDescription } from "@/lib/task-content";
 import { plainText } from "@/lib/text";
+import { AiFieldHelp } from "./weekly/WeeklyAi";
 
 export function MonthlyReportEditor({
   record,
@@ -203,37 +204,69 @@ export function MonthlyReportEditor({
               </select>
             </label>
           )}
-          <label className="field-label">
-            {template?.progress ?? "Progress and results"}
-            <textarea
-              className="field-input min-h-24"
-              maxLength={5000}
+          <div className="space-y-2">
+            <label className="field-label">
+              {template?.progress ?? "Progress and results"}
+              <textarea
+                className="field-input min-h-24"
+                maxLength={5000}
+                value={progress}
+                disabled={busy}
+                onChange={(event) => setProgress(event.target.value)}
+              />
+            </label>
+            <AiFieldHelp
               value={progress}
               disabled={busy}
-              onChange={(event) => setProgress(event.target.value)}
+              onApply={setProgress}
+              suggest={() => ({ job: "suggest_monthly", field: "progress", month, text: progress })}
+              rephrase={(text) => ({ job: "rephrase", field: "progress", text })}
             />
-          </label>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="field-label">
-              {template?.blockers ?? "Blockers and support"}
-              <textarea
-                className="field-input min-h-24"
-                maxLength={5000}
+            <div className="space-y-2">
+              <label className="field-label">
+                {template?.blockers ?? "Challenges and blockers"}
+                <textarea
+                  className="field-input min-h-24"
+                  maxLength={5000}
+                  value={blockers}
+                  disabled={busy}
+                  onChange={(event) => setBlockers(event.target.value)}
+                />
+              </label>
+              <AiFieldHelp
                 value={blockers}
                 disabled={busy}
-                onChange={(event) => setBlockers(event.target.value)}
+                onApply={setBlockers}
+                suggest={() => ({
+                  job: "suggest_monthly",
+                  field: "blockers",
+                  month,
+                  text: blockers,
+                })}
+                rephrase={(text) => ({ job: "rephrase", field: "blockers", text })}
               />
-            </label>
-            <label className="field-label">
-              {template?.next ?? "Next steps"}
-              <textarea
-                className="field-input min-h-24"
-                maxLength={5000}
+            </div>
+            <div className="space-y-2">
+              <label className="field-label">
+                {template?.next ?? "Next steps"}
+                <textarea
+                  className="field-input min-h-24"
+                  maxLength={5000}
+                  value={next}
+                  disabled={busy}
+                  onChange={(event) => setNext(event.target.value)}
+                />
+              </label>
+              <AiFieldHelp
                 value={next}
                 disabled={busy}
-                onChange={(event) => setNext(event.target.value)}
+                onApply={setNext}
+                suggest={() => ({ job: "suggest_monthly", field: "next", month, text: next })}
+                rephrase={(text) => ({ job: "rephrase", field: "next", text })}
               />
-            </label>
+            </div>
           </div>
           <fieldset className="rounded-lg border p-4">
             <legend className="px-1 text-sm font-semibold">Tasks for this month</legend>
@@ -342,7 +375,9 @@ export function MonthlyReportEditor({
                 Save draft
               </Button>
             )}
-            <Button disabled={busy}>{submitted ? "Save report" : "Submit report"}</Button>
+            <Button disabled={busy}>
+              {submitted ? "Save monthly report" : "Submit monthly report"}
+            </Button>
           </div>
         </form>
         {!submitted && (

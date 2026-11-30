@@ -92,7 +92,7 @@ function Reports() {
               <Link to="/weekly-reports" className="action-button">
                 Weekly reporting
               </Link>
-              {mode !== "ceo" && <Button onClick={() => setEdit("new")}>Submit report</Button>}
+              {mode !== "ceo" && <Button onClick={() => setEdit("new")}>Monthly report</Button>}
             </div>
           }
         />

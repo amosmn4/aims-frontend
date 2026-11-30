@@ -60,7 +60,7 @@ function ClientRequests() {
       />
       <div className="mb-5 flex flex-wrap gap-2">
         <button
-          className="rounded-md border px-3 py-1 text-sm"
+          className="rounded-md px-3 py-1 text-sm"
           onClick={() => setStatus("all")}
           aria-pressed={status === "all"}
         >
@@ -69,7 +69,7 @@ function ClientRequests() {
         {requestStatuses.map((value) => (
           <button
             key={value}
-            className={`rounded-md border px-3 py-1 text-sm ${status === value ? "bg-muted font-semibold" : ""}`}
+            className={`rounded-md px-3 py-1 text-sm ${status === value ? "font-semibold" : ""}`}
             onClick={() => setStatus(value)}
             aria-pressed={status === value}
           >
