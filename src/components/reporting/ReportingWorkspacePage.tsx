@@ -21,6 +21,7 @@ import {
   ReportingTag,
   ReportingPagination,
 } from "./ReportingUI";
+import { Edit } from "@/components/icons";
 
 export type ReportingFilters = {
   from: string;
@@ -574,13 +575,15 @@ export function ReportingWorkspacePage({
                             {!ceo && !row.historical && row.entry && (
                               <Link
                                 className="btn secondary sm"
+                                aria-label="Edit"
+                                title="Edit"
                                 to="/reporting"
                                 search={{
                                   view: row.type === "plan" ? "weekly-plan" : "weekly-report",
                                   week: row.period,
                                 }}
                               >
-                                Edit
+                                <Edit className="h-4 w-4" />
                               </Link>
                             )}
                           </td>

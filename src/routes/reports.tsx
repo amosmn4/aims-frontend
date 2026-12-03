@@ -13,6 +13,7 @@ import { meta } from "@/lib/meta";
 import { ReportingPagination } from "@/components/reporting/ReportingUI";
 import { SafeHtml } from "@/production/components/safe-html";
 import { TaskDescription } from "@/components/TaskDescription";
+import { Edit } from "@/components/icons";
 
 export const Route = createFileRoute("/reports")({
   head: () => ({
@@ -240,8 +241,14 @@ function Reports() {
                           : "Awaiting review"}
                     </Pill>
                     {!report.reviewed && report.author === me.id && mode !== "ceo" && (
-                      <Button variant="outline" size="sm" onClick={() => setEdit(report)}>
-                        Edit
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        aria-label="Edit report"
+                        title="Edit"
+                        onClick={() => setEdit(report)}
+                      >
+                        <Edit className="h-4 w-4" />
                       </Button>
                     )}
                   </div>

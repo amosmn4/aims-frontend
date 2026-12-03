@@ -261,7 +261,7 @@ export function PaymentLedgerPage() {
       {rows.isError ? (
         <LoadError what="Amsol Pay ledger" error={rows.error} onRetry={() => rows.refetch()} />
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="overflow-x-auto rounded-lg border bg-card">
           <table className="w-full text-left text-sm">
             <thead className="bg-muted">
               <tr>
@@ -356,7 +356,7 @@ export function PaymentLedgerPage() {
         </div>
       </div>
       {!!summary.data?.systems.length && (
-        <section className="overflow-x-auto rounded-lg border">
+        <section className="overflow-x-auto rounded-lg border bg-card">
           <h2 className="p-3 font-semibold">Totals by system</h2>
           <table className="w-full text-left text-sm">
             <thead className="bg-muted">

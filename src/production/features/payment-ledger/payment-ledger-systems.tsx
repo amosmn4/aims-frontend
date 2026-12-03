@@ -14,6 +14,7 @@ import {
   type LedgerApplications,
   type PaymentSource,
 } from "./use-payment-ledger";
+import { Edit } from "@/components/icons";
 const emptyForm = {
   source: "water-paybill" as PaymentSource,
   name: "",
@@ -215,7 +216,7 @@ export function PaymentLedgerSystems() {
           onRetry={() => applications.refetch()}
         />
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="overflow-x-auto rounded-lg border bg-card">
           <table className="w-full text-left text-sm">
             <thead className="bg-muted">
               <tr>
@@ -244,6 +245,9 @@ export function PaymentLedgerSystems() {
                     <div className="flex gap-2">
                       <Button
                         variant="outline"
+                        size="sm"
+                        aria-label={`Edit ${app.name}`}
+                        title="Edit"
                         disabled={mutation.isPending}
                         onClick={() => {
                           setEditing(app);
@@ -258,7 +262,7 @@ export function PaymentLedgerSystems() {
                           });
                         }}
                       >
-                        Edit
+                        <Edit className="h-4 w-4" />
                       </Button>
                       <Button
                         variant="outline"

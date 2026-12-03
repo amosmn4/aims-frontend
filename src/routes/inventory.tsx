@@ -13,6 +13,7 @@ import { RecordDialog, SearchField, EmptyState } from "@/components/RecordDialog
 import { Button } from "@/components/ui/button";
 import { api, isDemo } from "@/lib/api";
 import { useModuleAccess } from "@/lib/modules";
+import { Edit } from "@/components/icons";
 
 export const Route = createFileRoute("/inventory")({
   component: Inventory,
@@ -196,8 +197,14 @@ function Inventory() {
                   </td>
                   <td className="p-4">
                     {access === "manage" && (
-                      <Button variant="ghost" onClick={() => setEdit(item)}>
-                        Edit
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Edit ${item.deviceName}`}
+                        title="Edit"
+                        onClick={() => setEdit(item)}
+                      >
+                        <Edit className="h-4 w-4" />
                       </Button>
                     )}
                   </td>

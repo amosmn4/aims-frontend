@@ -448,7 +448,7 @@ export function PaymentLedgerDetail({ id }: { id: string }) {
         </ReasonForm>
       )}
       {!!refunds.length && (
-        <section className="overflow-x-auto rounded-lg border">
+        <section className="overflow-x-auto rounded-lg border bg-card">
           <h2 className="p-3 font-semibold">Refunds</h2>
           <table className="w-full text-left text-sm">
             <thead className="bg-muted">

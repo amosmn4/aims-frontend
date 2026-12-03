@@ -82,7 +82,7 @@ export function PaymentLedgerCards() {
       {cards.isError ? (
         <LoadError what="saved cards" error={cards.error} onRetry={() => cards.refetch()} />
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="overflow-x-auto rounded-lg border bg-card">
           <table className="w-full text-left text-sm">
             <thead className="bg-muted">
               <tr>

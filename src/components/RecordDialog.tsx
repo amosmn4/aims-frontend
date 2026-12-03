@@ -358,7 +358,7 @@ export function EmptyState({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+    <div className="rounded-lg border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
       {children}
     </div>
   );

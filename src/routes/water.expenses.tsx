@@ -40,6 +40,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/production/components/ui/table";
+import { Edit } from "@/components/icons";
 export const Route = createFileRoute("/water/expenses")({
   head: () => ({ meta: [{ title: "Water expenses | AIMS" }] }),
   component: WaterExpensesPage,
@@ -209,8 +210,14 @@ function WaterExpensesPage() {
                     {canManage && (
                       <TableCell>
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="sm" onClick={() => open(row)}>
-                            Edit
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-label="Edit expense"
+                            title="Edit"
+                            onClick={() => open(row)}
+                          >
+                            <Edit className="h-4 w-4" />
                           </Button>
                           {row.status === "unpaid" && (
                             <Button variant="outline" size="sm" onClick={() => open(row, true)}>
