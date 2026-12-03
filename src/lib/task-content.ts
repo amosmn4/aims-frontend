@@ -142,6 +142,18 @@ export function checklistStatus<T extends string>(
             ? "In progress"
             : "To do";
 }
+export function startTaskDescription(html: string) {
+  if (!/data-type="taskItem"/.test(html)) return html;
+  const document = new DOMParser().parseFromString(html, "text/html");
+  const first = Array.from(document.querySelectorAll('li[data-type="taskItem"]')).find(
+    (item) =>
+      (item.getAttribute("data-status") ?? "pending") === "pending" &&
+      item.getAttribute("data-checked") !== "true",
+  );
+  if (!first) return html;
+  first.setAttribute("data-status", "in_progress");
+  return document.body.innerHTML;
+}
 export function ensureChecklistIds(html: string) {
   if (!/data-type="taskItem"/.test(html)) return html;
   const document = new DOMParser().parseFromString(html, "text/html");

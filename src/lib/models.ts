@@ -22,6 +22,7 @@ export const clientSchema = z.object({
   assignees: z.array(id).optional(),
   assignedDept: deptId.optional(),
   business: id.optional(),
+  createdAt: z.string().optional(),
 });
 export const projectSchema = z.object({
   id,

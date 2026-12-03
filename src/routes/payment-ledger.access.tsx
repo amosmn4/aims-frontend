@@ -5,7 +5,7 @@ function LedgerAccess() {
   const { account } = useAccount();
   return account?.role === "ceo" ? (
     <div className="space-y-3">
-      <h1 className="text-xl font-semibold">Payment Ledger access</h1>
+      <h1 className="text-xl font-semibold">Amsol Pay access</h1>
       <p>Assign No access, View or Manage in Admin under Module access.</p>
       <Link to="/admin" search={{ tab: "Module access" }} className="text-primary underline">
         Manage module access

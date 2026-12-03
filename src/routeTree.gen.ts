@@ -32,6 +32,7 @@ import { Route as DepartmentsIdRouteImport } from './routes/departments.$id'
 import { Route as MarketingBlogRouteImport } from './routes/marketing.blog'
 import { Route as PaymentLedgerIndexRouteImport } from './routes/payment-ledger.index'
 import { Route as PaymentLedgerAccessRouteImport } from './routes/payment-ledger.access'
+import { Route as PaymentLedgerCardsRouteImport } from './routes/payment-ledger.cards'
 import { Route as PaymentLedgerSystemsRouteImport } from './routes/payment-ledger.systems'
 import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
@@ -178,6 +179,11 @@ const PaymentLedgerAccessRoute = PaymentLedgerAccessRouteImport.update({
   path: '/access',
   getParentRoute: () => PaymentLedgerRoute,
 } as any)
+const PaymentLedgerCardsRoute = PaymentLedgerCardsRouteImport.update({
+  id: '/cards',
+  path: '/cards',
+  getParentRoute: () => PaymentLedgerRoute,
+} as any)
 const PaymentLedgerSystemsRoute = PaymentLedgerSystemsRouteImport.update({
   id: '/systems',
   path: '/systems',
@@ -306,6 +312,7 @@ export interface FileRoutesByFullPath {
   '/departments/$id': typeof DepartmentsIdRoute
   '/marketing/blog': typeof MarketingBlogRouteWithChildren
   '/payment-ledger/access': typeof PaymentLedgerAccessRoute
+  '/payment-ledger/cards': typeof PaymentLedgerCardsRoute
   '/payment-ledger/systems': typeof PaymentLedgerSystemsRoute
   '/projects/$id': typeof ProjectsIdRoute
   '/water/ai': typeof WaterAiRoute
@@ -350,6 +357,7 @@ export interface FileRoutesByTo {
   '/weekly-settings': typeof WeeklySettingsRoute
   '/departments/$id': typeof DepartmentsIdRoute
   '/payment-ledger/access': typeof PaymentLedgerAccessRoute
+  '/payment-ledger/cards': typeof PaymentLedgerCardsRoute
   '/payment-ledger/systems': typeof PaymentLedgerSystemsRoute
   '/projects/$id': typeof ProjectsIdRoute
   '/water/ai': typeof WaterAiRoute
@@ -398,6 +406,7 @@ export interface FileRoutesById {
   '/departments/$id': typeof DepartmentsIdRoute
   '/marketing/blog': typeof MarketingBlogRouteWithChildren
   '/payment-ledger/access': typeof PaymentLedgerAccessRoute
+  '/payment-ledger/cards': typeof PaymentLedgerCardsRoute
   '/payment-ledger/systems': typeof PaymentLedgerSystemsRoute
   '/projects/$id': typeof ProjectsIdRoute
   '/water/ai': typeof WaterAiRoute
@@ -447,6 +456,7 @@ export interface FileRouteTypes {
     | '/departments/$id'
     | '/marketing/blog'
     | '/payment-ledger/access'
+    | '/payment-ledger/cards'
     | '/payment-ledger/systems'
     | '/projects/$id'
     | '/water/ai'
@@ -491,6 +501,7 @@ export interface FileRouteTypes {
     | '/weekly-settings'
     | '/departments/$id'
     | '/payment-ledger/access'
+    | '/payment-ledger/cards'
     | '/payment-ledger/systems'
     | '/projects/$id'
     | '/water/ai'
@@ -538,6 +549,7 @@ export interface FileRouteTypes {
     | '/departments/$id'
     | '/marketing/blog'
     | '/payment-ledger/access'
+    | '/payment-ledger/cards'
     | '/payment-ledger/systems'
     | '/projects/$id'
     | '/water/ai'
@@ -767,6 +779,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PaymentLedgerAccessRouteImport
       parentRoute: typeof PaymentLedgerRoute
     }
+    '/payment-ledger/cards': {
+      id: '/payment-ledger/cards'
+      path: '/cards'
+      fullPath: '/payment-ledger/cards'
+      preLoaderRoute: typeof PaymentLedgerCardsRouteImport
+      parentRoute: typeof PaymentLedgerRoute
+    }
     '/payment-ledger/systems': {
       id: '/payment-ledger/systems'
       path: '/systems'
@@ -912,6 +931,7 @@ declare module '@tanstack/react-router' {
 
 interface PaymentLedgerRouteChildren {
   PaymentLedgerAccessRoute: typeof PaymentLedgerAccessRoute
+  PaymentLedgerCardsRoute: typeof PaymentLedgerCardsRoute
   PaymentLedgerSystemsRoute: typeof PaymentLedgerSystemsRoute
   PaymentLedgerIndexRoute: typeof PaymentLedgerIndexRoute
   PaymentLedgerEntriesEntryIdRoute: typeof PaymentLedgerEntriesEntryIdRoute
@@ -919,6 +939,7 @@ interface PaymentLedgerRouteChildren {
 
 const PaymentLedgerRouteChildren: PaymentLedgerRouteChildren = {
   PaymentLedgerAccessRoute: PaymentLedgerAccessRoute,
+  PaymentLedgerCardsRoute: PaymentLedgerCardsRoute,
   PaymentLedgerSystemsRoute: PaymentLedgerSystemsRoute,
   PaymentLedgerIndexRoute: PaymentLedgerIndexRoute,
   PaymentLedgerEntriesEntryIdRoute: PaymentLedgerEntriesEntryIdRoute,

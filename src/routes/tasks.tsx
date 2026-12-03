@@ -5,7 +5,8 @@ import { CompactTaskList } from "@/components/CompactTaskList";
 import EditOutlined from "@mui/icons-material/EditOutlined";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { taskStatusKey } from "@/lib/task-content";
-import { checklistProgress, taskDescription } from "@/lib/task-content";
+import { checklistProgress, startTaskDescription, taskDescription } from "@/lib/task-content";
+import PlayArrowOutlined from "@mui/icons-material/PlayArrowOutlined";
 import { SubtaskChecklist } from "@/components/SubtaskChecklist";
 import { reportingWeek, forwardTaskPeriod } from "@/lib/weekly";
 import { useBusinessAccess } from "@/lib/access";
@@ -172,6 +173,27 @@ function Tasks() {
             task.status !== "Done" &&
             task.status !== "Cancelled" && (
               <div className="mt-3 flex flex-wrap gap-2">
+                {task.assignee === me.id && task.status === "To do" && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() =>
+                      void perform(async () => {
+                        await saveRecord("tasks", {
+                          ...task,
+                          description: startTaskDescription(
+                            taskDescription(task.description, task.subtasks),
+                          ),
+                          subtasks: [],
+                          status: "In progress",
+                        });
+                        await queryClient.invalidateQueries({ queryKey: ["weekly"] });
+                      }, "Task started")
+                    }
+                  >
+                    <PlayArrowOutlined fontSize="small" /> Start task
+                  </Button>
+                )}
                 <Button
                   type="button"
                   variant="outline"

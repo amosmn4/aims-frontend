@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import AddOutlined from "@mui/icons-material/AddOutlined";
 import CloseOutlined from "@mui/icons-material/CloseOutlined";
 import EditOutlined from "@mui/icons-material/EditOutlined";
+import PlayArrowOutlined from "@mui/icons-material/PlayArrowOutlined";
 import { CompactTaskList } from "@/components/CompactTaskList";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ import {
   checklistProgress,
   checklistSummary,
   checklistStatus,
+  startTaskDescription,
   taskOutcome,
   taskStatusKey,
   hasDeliverables,
@@ -788,19 +790,39 @@ export function WeeklyEditor({
                 `Task ${form.items.findIndex((row) => row.id === item.id) + 1} | ${item.source?.replaceAll("_", " ") ?? "Weekly work"}`
               }
               renderActions={(item) => (
-                <button
-                  type="button"
-                  className="compact-task-icon filled"
-                  aria-label={`Edit task ${form.items.findIndex((row) => row.id === item.id) + 1}`}
-                  title="Edit task"
-                  disabled={busy || !!editingItemId}
-                  onClick={() => {
-                    setTaskBeforeEdit(structuredClone(item));
-                    setEditingItemId(item.id);
-                  }}
-                >
-                  <EditOutlined fontSize="small" />
-                </button>
+                <>
+                  {phase === "plan" && (item.status === "planned" || item.status === "pending") && (
+                    <button
+                      type="button"
+                      className="compact-task-icon filled"
+                      aria-label={`Start task: ${plainText(item.title)}`}
+                      title="Start task"
+                      disabled={busy || !!editingItemId}
+                      onClick={() =>
+                        updateItem(item.id, {
+                          detail: startTaskDescription(item.detail),
+                          subtasks: [],
+                          status: "in_progress",
+                        })
+                      }
+                    >
+                      <PlayArrowOutlined fontSize="small" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="compact-task-icon filled"
+                    aria-label={`Edit task ${form.items.findIndex((row) => row.id === item.id) + 1}`}
+                    title="Edit task"
+                    disabled={busy || !!editingItemId}
+                    onClick={() => {
+                      setTaskBeforeEdit(structuredClone(item));
+                      setEditingItemId(item.id);
+                    }}
+                  >
+                    <EditOutlined fontSize="small" />
+                  </button>
+                </>
               )}
               renderDetails={(item) => {
                 const index = form.items.findIndex((row) => row.id === item.id);

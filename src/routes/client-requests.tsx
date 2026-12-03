@@ -9,6 +9,12 @@ import { useWorkspace } from "@/lib/workspace";
 import { meta } from "@/lib/meta";
 import { useBusinessAccess } from "@/lib/access";
 import { useRole } from "@/lib/role";
+import {
+  DateRangeFilter,
+  inDateRange,
+  tableCell as td,
+  tableHead as th,
+} from "@/components/DateRangeFilter";
 
 export const Route = createFileRoute("/client-requests")({
   head: () => ({ meta: meta("Client requests", "Log and track requests received from clients.") }),
@@ -22,6 +28,7 @@ function ClientRequests() {
   const [status, setStatus] = useState("all");
   const [business, setBusiness] = useState("");
   const [department, setDepartment] = useState("");
+  const [range, setRange] = useState({ from: "", to: "" });
   const access = useBusinessAccess();
   const managed =
     access.permissions?.filter((grant) => grant.manage).map((grant) => grant.business) ?? [];
@@ -41,6 +48,7 @@ function ClientRequests() {
   const list = visible.filter(
     (request) =>
       (status === "all" || request.status === status) &&
+      inDateRange(request.received, range) &&
       `${request.title} ${client(request.client ?? "")?.name ?? request.prospectClientName ?? ""} ${request.notes ?? ""} ${person(request.handler).name}`
         .toLowerCase()
         .includes(search.toLowerCase()),
@@ -114,40 +122,59 @@ function ClientRequests() {
           </select>
         </label>
       </div>
+      <DateRangeFilter label="Received" range={range} onChange={setRange} />
       {!list.length ? (
         <EmptyState>No requests match your selection.</EmptyState>
       ) : (
         <Card className="overflow-x-auto p-0">
-          <table className="w-full text-sm">
-            <thead className="border-b text-left text-xs uppercase text-muted-foreground">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b text-xs text-muted-foreground">
               <tr>
-                <th className="px-5 py-3">Request</th>
-                <th className="px-5 py-3">Client</th>
-                <th className="px-5 py-3">Received</th>
-                <th className="px-5 py-3">Handler</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3">Actions</th>
+                {[
+                  "#",
+                  "Request",
+                  "Client",
+                  "Department",
+                  "Received",
+                  "Handler",
+                  "Status",
+                  "Actions",
+                ].map((title) => (
+                  <th key={title} className={th}>
+                    {title}
+                  </th>
+                ))}
               </tr>
             </thead>
-            <tbody className="divide-y">
-              {list.map((request) => (
-                <tr key={request.id}>
-                  <td className="min-w-52 px-5 py-3">
+            <tbody>
+              {list.map((request, index) => (
+                <tr key={request.id} className="border-b last:border-0">
+                  <td className={`${td} text-muted-foreground`}>{index + 1}</td>
+                  <td className={`${td} min-w-56`}>
                     <div className="font-medium">{request.title}</div>
-                    <p className="mt-1 text-xs text-muted-foreground">{request.notes}</p>
+                    {request.notes && (
+                      <div className="line-clamp-2 text-xs text-muted-foreground">
+                        {request.notes}
+                      </div>
+                    )}
                   </td>
-                  <td className="px-5 py-3">
-                    {client(request.client ?? "")?.name ??
-                      request.prospectClientName ??
-                      "Client unavailable"}
+                  <td className={td}>
+                    <div>
+                      {client(request.client ?? "")?.name ??
+                        request.prospectClientName ??
+                        "Client unavailable"}
+                    </div>
                     {!request.client && <Pill tone="muted">Prospective</Pill>}
                   </td>
-                  <td className="whitespace-nowrap px-5 py-3">{fmtDate(request.received)}</td>
-                  <td className="px-5 py-3">{person(request.handler).name}</td>
-                  <td className="px-5 py-3">
+                  <td className={td}>
+                    {request.assignedDept ? deptName(request.assignedDept) : "Not assigned"}
+                  </td>
+                  <td className={`${td} whitespace-nowrap`}>{fmtDate(request.received)}</td>
+                  <td className={td}>{person(request.handler).name}</td>
+                  <td className={td}>
                     <Pill>{request.status}</Pill>
                   </td>
-                  <td className="px-5 py-3">
+                  <td className={td}>
                     {(mode === "ceo" ||
                       (!!me.dept && me.dept === request.assignedDept) ||
                       managed.includes(request.business ?? "b0") ||

@@ -7,12 +7,20 @@ export type LedgerAccess = {
   write: boolean;
   manageAccess: boolean;
 };
+export type PaymentSource = "water-paybill" | "amsol-pay";
+export const sourceLabels: Record<PaymentSource, string> = {
+  "water-paybill": "M-Pesa paybill",
+  "amsol-pay": "Cards",
+};
 export type LedgerRow = {
   id: string;
   receipt: string;
+  provider: string;
+  source: PaymentSource;
   paybill: string;
   reference: string;
   amount: string | null;
+  refundedAmount: string | null;
   currency: string;
   direction: string;
   channel: string;
@@ -29,10 +37,30 @@ export type LedgerApplication = {
   id: string;
   name: string;
   code: string;
-  paybill: string;
+  paybill?: string | undefined;
   reference_prefix: string;
   callback_url: string;
   is_active: boolean;
+  source: PaymentSource;
+  gateway: string;
+};
+export type LedgerApplications = {
+  data: LedgerApplication[];
+  unavailable: string[];
+  sources: { source: PaymentSource; label: string }[];
+};
+export type SyncSource = {
+  source: PaymentSource;
+  label: string;
+  configured: boolean;
+  lastSuccessAt: string | null;
+  lastError: string | null;
+};
+export type SyncStatus = {
+  configured: boolean;
+  lastSuccessAt: string | null;
+  lastError: string | null;
+  sources?: SyncSource[] | undefined;
 };
 export function useLedgerData<T>(path: string, enabled = true) {
   const { account } = useAccount();

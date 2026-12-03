@@ -52,7 +52,7 @@ const nav = [
   { to: "/people", label: "Staff", icon: Users },
   { to: "/water", label: "Water Project", icon: WaterDropOutlined },
   { to: "/marketing/blog", label: "Blog", icon: FileText },
-  { to: "/payment-ledger", label: "Payment Ledger", icon: ReceiptLongOutlined },
+  { to: "/payment-ledger", label: "Amsol Pay", icon: ReceiptLongOutlined },
 ] as const;
 const ceoSections = [
   {

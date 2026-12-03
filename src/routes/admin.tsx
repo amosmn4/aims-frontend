@@ -724,7 +724,7 @@ function ModuleAccessSettings() {
       <h2 className="mb-2 font-display text-lg font-semibold">Production modules</h2>
       <p className="mb-4 text-sm text-muted-foreground">
         Assign modules independently. View includes reports and previews. Manage allows changes. The
-        CEO has full Water, Blog, Tender and Inventory access. Payment Ledger uses its own grant.
+        CEO has full Water, Blog, Tender and Inventory access. Amsol Pay uses its own grant.
       </p>
       {isDemo ? (
         <p>Module permissions are available when connected to the backend.</p>
@@ -736,7 +736,7 @@ function ModuleAccessSettings() {
                 <th className="p-3 text-left">Staff member</th>
                 <th className="p-3 text-left">Water Project</th>
                 <th className="p-3 text-left">Blog</th>
-                <th className="p-3 text-left">Payment Ledger</th>
+                <th className="p-3 text-left">Amsol Pay</th>
                 <th className="p-3 text-left">Inventory</th>
                 <th className="p-3 text-left">Tenders</th>
               </tr>

@@ -20,6 +20,7 @@ vi.mock("@/lib/workspace", () => ({
       },
     ],
     projects: [],
+    clientRequests: [],
     businesses: [{ id: "business", name: "Managed business" }],
     businessAccess: [{ person: "staff", business: "business", manage: state.manage }],
     staffBusiness: [],

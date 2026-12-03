@@ -13,6 +13,12 @@ import { api, isDemo } from "@/lib/api";
 import { useModuleAccess } from "@/lib/modules";
 import { TenderDetails, ProductionTenderEditor } from "@/components/TenderDetails";
 import { Button } from "@/components/ui/button";
+import {
+  DateRangeFilter,
+  inDateRange,
+  tableCell as td,
+  tableHead as th,
+} from "@/components/DateRangeFilter";
 
 export const Route = createFileRoute("/tenders")({
   head: () => ({ meta: meta("Tenders", "Log and manage the Amsol tender pipeline.") }),
@@ -36,6 +42,7 @@ type ProductionTender = {
   currency: string;
   submissionDeadline: string | null;
   notes: string | null;
+  createdAt: string;
 };
 
 const productionStageLabel: Record<string, string> = {
@@ -53,6 +60,8 @@ function ProductionTenders() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [stage, setStage] = useState("all");
+  const [dateField, setDateField] = useState<"closing" | "created">("closing");
+  const [range, setRange] = useState({ from: "", to: "" });
   const [detail, setDetail] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const access = useModuleAccess("tender");
@@ -69,8 +78,11 @@ function ProductionTenders() {
   const tenders = query.data ?? [];
   const list = tenders.filter((tender) => {
     const label = productionStageLabel[tender.stage] ?? tender.stage;
+    const date =
+      (dateField === "closing" ? tender.submissionDeadline : tender.createdAt)?.slice(0, 10) ?? "";
     return (
       (stage === "all" || label === stage) &&
+      inDateRange(date, range) &&
       `${tender.title} ${tender.referenceNumber ?? ""} ${tender.client?.name ?? tender.prospectClientName ?? ""}`
         .toLowerCase()
         .includes(search.toLowerCase())
@@ -123,6 +135,16 @@ function ProductionTenders() {
             ))}
           </div>
           <SearchField value={search} onChange={setSearch} placeholder="Search tenders" />
+          <DateRangeFilter
+            range={range}
+            onChange={setRange}
+            field={dateField}
+            onField={setDateField}
+            fields={[
+              { value: "closing", label: "Closing date" },
+              { value: "created", label: "Date created" },
+            ]}
+          />
           {!query.isPending && !list.length && (
             <EmptyState>
               {tenders.length
@@ -130,92 +152,114 @@ function ProductionTenders() {
                 : "No production tenders are visible to your account."}
             </EmptyState>
           )}
-          <div className="space-y-3">
-            {list.map((tender) => (
-              <Card key={tender.id}>
-                <div className="flex flex-wrap justify-between gap-4">
-                  <div className="min-w-0 flex-1">
-                    <h2 className="font-medium">{tender.title}</h2>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-2"
-                      onClick={() => setDetail(tender.id)}
-                    >
-                      Open tender
-                    </Button>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {tender.referenceNumber ? `${tender.referenceNumber} | ` : ""}
-                      {tender.client?.name ?? tender.prospectClientName ?? "No client recorded"}
-                      {tender.department?.name ? ` | ${tender.department.name}` : ""}
-                      {tender.submissionDeadline
-                        ? ` | closes ${fmtDate(tender.submissionDeadline)}`
-                        : " | no closing date"}
-                    </p>
-                    {(tender.description || tender.notes) && (
-                      <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
-                        {tender.description || tender.notes}
-                      </p>
-                    )}
-                    {tender.accountManager?.fullName && (
-                      <p className="mt-2 text-xs text-muted-foreground">
-                        Owner: {tender.accountManager.fullName}
-                      </p>
-                    )}
-                    {mode === "ceo" && (
-                      <label className="mt-3 flex max-w-sm items-center gap-2 text-xs">
-                        Assign to
-                        <select
-                          className="field-input"
-                          aria-label={`Assign ${tender.title}`}
-                          value={tender.accountManager?.id ?? ""}
-                          disabled={assignees.isPending || !!assignees.error}
-                          onChange={async (event) => {
-                            const accountManagerId = event.target.value;
-                            if (!accountManagerId) return;
-                            await perform(async () => {
-                              await api(`/tenders/${encodeURIComponent(tender.id)}/assignment`, {
-                                method: "PATCH",
-                                body: JSON.stringify({ accountManagerId }),
-                              });
-                              await queryClient.invalidateQueries({
-                                queryKey: ["ops-production-tenders"],
-                              });
-                            }, "Tender assignment updated");
-                          }}
-                        >
-                          <option value="" disabled>
-                            Choose staff
-                          </option>
-                          {tender.accountManager &&
-                            !assignees.data?.some(
-                              (person) => person.id === tender.accountManager?.id,
-                            ) && (
-                              <option value={tender.accountManager.id}>
-                                {tender.accountManager.fullName ?? "Current owner"}
-                              </option>
-                            )}
-                          {assignees.data?.map((person) => (
-                            <option key={person.id} value={person.id}>
-                              {person.name}
+          {!!list.length && (
+            <Card className="overflow-x-auto p-0">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b text-xs text-muted-foreground">
+                  <tr>
+                    {[
+                      "#",
+                      "Tender",
+                      "Client",
+                      "Department",
+                      "Owner",
+                      "Closing date",
+                      "Created",
+                      "Value",
+                      "Status",
+                      "Actions",
+                    ].map((title) => (
+                      <th key={title} className={th}>
+                        {title}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.map((tender, index) => (
+                    <tr key={tender.id} className="border-b last:border-0">
+                      <td className={`${td} text-muted-foreground`}>{index + 1}</td>
+                      <td className={`${td} min-w-56`}>
+                        <div className="font-medium">{tender.title}</div>
+                        {tender.referenceNumber && (
+                          <div className="text-xs text-muted-foreground">
+                            {tender.referenceNumber}
+                          </div>
+                        )}
+                      </td>
+                      <td className={td}>
+                        {tender.client?.name ?? tender.prospectClientName ?? "Not recorded"}
+                      </td>
+                      <td className={td}>{tender.department?.name ?? "Not set"}</td>
+                      <td className={`${td} min-w-44`}>
+                        {mode === "ceo" ? (
+                          <select
+                            className="field-input py-1.5"
+                            aria-label={`Assign ${tender.title}`}
+                            value={tender.accountManager?.id ?? ""}
+                            disabled={assignees.isPending || !!assignees.error}
+                            onChange={async (event) => {
+                              const accountManagerId = event.target.value;
+                              if (!accountManagerId) return;
+                              await perform(async () => {
+                                await api(`/tenders/${encodeURIComponent(tender.id)}/assignment`, {
+                                  method: "PATCH",
+                                  body: JSON.stringify({ accountManagerId }),
+                                });
+                                await queryClient.invalidateQueries({
+                                  queryKey: ["ops-production-tenders"],
+                                });
+                              }, "Tender assignment updated");
+                            }}
+                          >
+                            <option value="" disabled>
+                              Choose staff
                             </option>
-                          ))}
-                        </select>
-                      </label>
-                    )}
-                  </div>
-                  <div className="text-right">
-                    <div className="font-display text-lg font-semibold">
-                      {tender.estimatedValue == null
-                        ? "Value not set"
-                        : `${tender.currency} ${Number(tender.estimatedValue).toLocaleString("en-KE")}`}
-                    </div>
-                    <Pill>{productionStageLabel[tender.stage] ?? tender.stage}</Pill>
-                  </div>
-                </div>
-              </Card>
-            ))}
-          </div>
+                            {tender.accountManager &&
+                              !assignees.data?.some(
+                                (person) => person.id === tender.accountManager?.id,
+                              ) && (
+                                <option value={tender.accountManager.id}>
+                                  {tender.accountManager.fullName ?? "Current owner"}
+                                </option>
+                              )}
+                            {assignees.data?.map((person) => (
+                              <option key={person.id} value={person.id}>
+                                {person.name}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          (tender.accountManager?.fullName ?? "Unassigned")
+                        )}
+                      </td>
+                      <td className={`${td} whitespace-nowrap`}>
+                        {tender.submissionDeadline
+                          ? fmtDate(tender.submissionDeadline.slice(0, 10))
+                          : "Not set"}
+                      </td>
+                      <td className={`${td} whitespace-nowrap`}>
+                        {fmtDate(tender.createdAt.slice(0, 10))}
+                      </td>
+                      <td className={`${td} whitespace-nowrap`}>
+                        {tender.estimatedValue == null
+                          ? "Not set"
+                          : `${tender.currency} ${Number(tender.estimatedValue).toLocaleString("en-KE")}`}
+                      </td>
+                      <td className={td}>
+                        <Pill>{productionStageLabel[tender.stage] ?? tender.stage}</Pill>
+                      </td>
+                      <td className={td}>
+                        <Button size="sm" onClick={() => setDetail(tender.id)}>
+                          Open tender
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+          )}
         </>
       )}
       {detail && <TenderDetails id={detail} onClose={() => setDetail(null)} />}
@@ -237,12 +281,14 @@ function DemoTenders() {
   const [edit, setEdit] = useState<Tender | "new" | null>(null);
   const [search, setSearch] = useState("");
   const [stage, setStage] = useState("all");
+  const [range, setRange] = useState({ from: "", to: "" });
   if (!canSeeTenders(mode, me.id, tenders))
     return <Card>You are not assigned to tenders. Ask the CEO to assign you to a tender.</Card>;
   const visible = visibleTenders(mode, me.id, tenders);
   const list = visible.filter(
     (tender) =>
       (stage === "all" || tender.stage === stage) &&
+      inDateRange(tender.due, range) &&
       `${tender.title} ${tender.issuer}`.toLowerCase().includes(search.toLowerCase()),
   );
   return (
@@ -276,44 +322,71 @@ function DemoTenders() {
         ))}
       </div>
       <SearchField value={search} onChange={setSearch} placeholder="Search tenders" />
+      <DateRangeFilter label="Closing date" range={range} onChange={setRange} />
       {!list.length && <EmptyState>No tenders match your selection.</EmptyState>}
-      <div className="space-y-3">
-        {list.map((tender) => (
-          <Card key={tender.id}>
-            <div className="flex flex-wrap justify-between gap-4">
-              <div className="min-w-0 flex-1">
-                <h2 className="font-medium">{tender.title}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {tender.issuer} | closes {fmtDate(tender.due)}
-                </p>
-                <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
-                  {tender.notes}
-                </p>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  {tender.members.map((member) => (
-                    <span key={member} className="flex items-center gap-1.5 text-xs">
-                      <Avatar name={person(member).name} size="sm" />
-                      {person(member).name}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div className="text-right">
-                <div className="font-display text-lg font-semibold">{fmtKes(tender.value)}</div>
-                <Pill>{tender.stage}</Pill>
-                <div className="mt-3">
-                  <RecordActions
-                    collection="tenders"
-                    id={tender.id}
-                    label={tender.title}
-                    onEdit={() => setEdit(tender)}
-                  />
-                </div>
-              </div>
-            </div>
-          </Card>
-        ))}
-      </div>
+      {!!list.length && (
+        <Card className="overflow-x-auto p-0">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b text-xs text-muted-foreground">
+              <tr>
+                {[
+                  "#",
+                  "Tender",
+                  "Issuer",
+                  "Team",
+                  "Closing date",
+                  "Value",
+                  "Status",
+                  "Actions",
+                ].map((title) => (
+                  <th key={title} className={th}>
+                    {title}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((tender, index) => (
+                <tr key={tender.id} className="border-b last:border-0">
+                  <td className={`${td} text-muted-foreground`}>{index + 1}</td>
+                  <td className={`${td} min-w-56`}>
+                    <div className="font-medium">{tender.title}</div>
+                    {tender.notes && (
+                      <div className="line-clamp-2 text-xs text-muted-foreground">
+                        {tender.notes}
+                      </div>
+                    )}
+                  </td>
+                  <td className={td}>{tender.issuer}</td>
+                  <td className={td}>
+                    <div className="flex flex-wrap gap-2">
+                      {tender.members.map((member) => (
+                        <span key={member} className="flex items-center gap-1.5 text-xs">
+                          <Avatar name={person(member).name} size="sm" />
+                          {person(member).name}
+                        </span>
+                      ))}
+                    </div>
+                  </td>
+                  <td className={`${td} whitespace-nowrap`}>{fmtDate(tender.due)}</td>
+                  <td className={`${td} whitespace-nowrap`}>{fmtKes(tender.value)}</td>
+                  <td className={td}>
+                    <Pill>{tender.stage}</Pill>
+                  </td>
+                  <td className={td}>
+                    <RecordActions
+                      collection="tenders"
+                      id={tender.id}
+                      label={tender.title}
+                      onEdit={() => setEdit(tender)}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+      )}
       {edit && (
         <TenderForm record={edit === "new" ? undefined : edit} onClose={() => setEdit(null)} />
       )}
