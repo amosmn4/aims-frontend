@@ -20,6 +20,7 @@ function LedgerLayout() {
           { to: "/payment-ledger/cards", label: "Saved cards" },
         ]
       : []),
+    { to: "/payment-ledger/docs", label: "API docs" },
     ...(account?.role === "ceo" ? [{ to: "/payment-ledger/access", label: "Module access" }] : []),
   ];
   return (
