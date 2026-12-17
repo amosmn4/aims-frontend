@@ -40,7 +40,7 @@ function Login() {
           </div>
           <div className="max-w-md">
             <p className="mb-4 text-xs font-semibold uppercase tracking-[0.24em] text-blue-100">
-              Amsol Integrated Management
+              Management and Operations System
             </p>
             <h1 className="font-display text-4xl font-semibold leading-tight lg:text-5xl">
               Better work, connected.
@@ -49,7 +49,7 @@ function Login() {
               One secure place for your teams, projects and day-to-day operations.
             </p>
           </div>
-          <p className="text-sm text-blue-100/70">Amsol Operations</p>
+          <p className="text-sm text-blue-100/70">Amsol Ops</p>
         </section>
         <div className="flex items-center justify-center p-5 sm:p-10">
           <AccountSignIn token={token} reset={reset} />

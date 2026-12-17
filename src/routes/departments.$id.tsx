@@ -13,9 +13,9 @@ export const Route = createFileRoute("/departments/$id")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: `${loaderData?.name ?? "Department"} · Amsol` },
+      { title: `${loaderData?.name ?? "Department"} · Amsol Ops` },
       { name: "description", content: loaderData?.blurb ?? "Amsol department" },
-      { property: "og:title", content: `${loaderData?.name ?? "Department"} · Amsol` },
+      { property: "og:title", content: `${loaderData?.name ?? "Department"} · Amsol Ops` },
       { property: "og:description", content: loaderData?.blurb ?? "Amsol department" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -67,7 +67,7 @@ import {
   SelectValue,
 } from "@/production/components/ui/select";
 export const Route = createFileRoute("/water/readings")({
-  head: () => ({ meta: [{ title: "Water Project - Readings - AIMS" }] }),
+  head: () => ({ meta: [{ title: "Water Project - Readings - Amsol Ops" }] }),
   component: WaterReadingsPage,
 });
 const ALL = "__all__";

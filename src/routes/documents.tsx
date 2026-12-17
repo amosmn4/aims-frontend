@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { canOpenDoc, useRole } from "@/lib/role";
-import { saveRecord, removeRecord, useWorkspace } from "@/lib/workspace";
+import { getWorkspace, perform, saveRecord, removeRecord, useWorkspace } from "@/lib/workspace";
 import { documentSchema, type StoredDocument } from "@/lib/models";
 import {
   deleteFile,
@@ -23,15 +23,42 @@ import {
   saveFile,
   uploadDocument,
 } from "@/lib/file-storage";
-import { isDemo } from "@/lib/api";
+import { api, isDemo } from "@/lib/api";
 import { today } from "@/lib/access";
 import { meta } from "@/lib/meta";
 import { DocumentVersions } from "@/components/DocumentVersions";
+import { DriveDocuments, type DriveSearch } from "@/components/drive/DriveDocuments";
 
 export const Route = createFileRoute("/documents")({
+  validateSearch: (raw: Record<string, unknown>): DriveSearch =>
+    Object.fromEntries(
+      ["space", "folder", "view", "q", "file"].flatMap((key) =>
+        typeof raw[key] === "string" && raw[key] ? [[key, raw[key]]] : [],
+      ),
+    ),
   head: () => ({ meta: meta("Documents", "Upload, open and manage document permissions.") }),
-  component: Documents,
+  component: isDemo ? Documents : Drive,
 });
+
+function Drive() {
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const hash = useLocation({ select: (location) => location.hash });
+  const linked = hash.startsWith("document-") ? hash.slice(9) : "";
+  useEffect(() => {
+    if (!linked) return;
+    const doc = getWorkspace().documents.find((row) => row.id === linked);
+    api(`/drive/items/${linked}`)
+      .then(() => navigate({ search: { file: linked }, hash: "" }))
+      .catch(() =>
+        perform(async () => {
+          if (!doc) throw new Error("This document is no longer available to you.");
+          downloadBlob(await documentBlob(doc), doc.name);
+        }, "Download started"),
+      );
+  }, [linked, navigate]);
+  return <DriveDocuments search={search} go={(next) => navigate({ search: next })} />;
+}
 function Documents() {
   const { mode, me } = useRole();
   const { documents, projects, person } = useWorkspace();

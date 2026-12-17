@@ -8,7 +8,7 @@ import {
 import { BlogPostPreview } from "@/production/features/marketing/blog-post-preview";
 import { LoadError } from "@/production/components/load-error";
 export const Route = createFileRoute("/marketing/blog/$postId_/preview")({
-  head: () => ({ meta: [{ title: "Preview post - AIMS" }] }),
+  head: () => ({ meta: [{ title: "Preview post - Amsol Ops" }] }),
   component: BlogPreview,
 });
 function BlogPreview() {

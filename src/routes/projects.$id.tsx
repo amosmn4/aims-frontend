@@ -24,7 +24,8 @@ import type { Stage } from "@/lib/data";
 import { canOpenDoc, useRole } from "@/lib/role";
 import { SafeHtml } from "@/production/components/safe-html";
 import { useBusinessAccess } from "@/lib/access";
-import { api } from "@/lib/api";
+import { api, isDemo } from "@/lib/api";
+import { ProjectDocuments } from "@/components/drive/LinkedDocuments";
 
 export const Route = createFileRoute("/projects/$id")({
   loader: ({ params }) => {
@@ -38,11 +39,11 @@ export const Route = createFileRoute("/projects/$id")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: loaderData ? `${loaderData.name} · Amsol` : "Project · Amsol" },
+      { title: loaderData ? `${loaderData.name} · Amsol Ops` : "Project · Amsol Ops" },
       { name: "description", content: loaderData?.summary ?? "Amsol project" },
       {
         property: "og:title",
-        content: loaderData ? `${loaderData.name} · Amsol` : "Project · Amsol",
+        content: loaderData ? `${loaderData.name} · Amsol Ops` : "Project · Amsol Ops",
       },
       { property: "og:description", content: loaderData?.summary ?? "Amsol project" },
       { property: "og:type", content: "website" },
@@ -288,30 +289,38 @@ function ProjectPage() {
             <div>
               <SectionTitle>Documents</SectionTitle>
               <Card className="space-y-3">
-                {docs.length === 0 && (
+                {!isDemo && <ProjectDocuments projectId={p.id} />}
+                {!isDemo && docs.some((d) => d.task) && (
+                  <div className="border-t pt-3 text-xs font-medium text-muted-foreground">
+                    Task attachments
+                  </div>
+                )}
+                {isDemo && docs.length === 0 && (
                   <div className="text-sm text-muted-foreground">None linked.</div>
                 )}
-                {docs.map((d) => (
-                  <div key={d.id} className="flex items-start gap-2 text-sm">
-                    <FileText className="mt-0.5 h-4 w-4 text-muted-foreground" />
-                    <div>
+                {docs
+                  .filter((d) => isDemo || d.task)
+                  .map((d) => (
+                    <div key={d.id} className="flex items-start gap-2 text-sm">
+                      <FileText className="mt-0.5 h-4 w-4 text-muted-foreground" />
                       <div>
-                        {canOpenDoc(d, mode, me.id, me.dept, projects) ? (
-                          <Link
-                            to="/documents"
-                            hash={`document-${d.id}`}
-                            className="text-primary underline"
-                          >
-                            {d.name}
-                          </Link>
-                        ) : (
-                          "Restricted document"
-                        )}
+                        <div>
+                          {canOpenDoc(d, mode, me.id, me.dept, projects) ? (
+                            <Link
+                              to="/documents"
+                              hash={`document-${d.id}`}
+                              className="text-primary underline"
+                            >
+                              {d.name}
+                            </Link>
+                          ) : (
+                            "Restricted document"
+                          )}
+                        </div>
+                        <AccessBadge access={d.access} />
                       </div>
-                      <AccessBadge access={d.access} />
                     </div>
-                  </div>
-                ))}
+                  ))}
               </Card>
             </div>
           </div>

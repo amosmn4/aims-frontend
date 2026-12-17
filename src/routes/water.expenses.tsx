@@ -42,7 +42,7 @@ import {
 } from "@/production/components/ui/table";
 import { Edit } from "@/components/icons";
 export const Route = createFileRoute("/water/expenses")({
-  head: () => ({ meta: [{ title: "Water expenses | AIMS" }] }),
+  head: () => ({ meta: [{ title: "Water expenses - Amsol Ops" }] }),
   component: WaterExpensesPage,
 });
 function WaterExpensesPage() {

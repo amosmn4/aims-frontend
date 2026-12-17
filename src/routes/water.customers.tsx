@@ -40,7 +40,7 @@ import {
   SelectValue,
 } from "@/production/components/ui/select";
 export const Route = createFileRoute("/water/customers")({
-  head: () => ({ meta: [{ title: "Water Project - Customers - AIMS" }] }),
+  head: () => ({ meta: [{ title: "Water Project - Customers - Amsol Ops" }] }),
   component: WaterCustomersPage,
 });
 const ALL = "__all__";

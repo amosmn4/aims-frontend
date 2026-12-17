@@ -36,6 +36,7 @@ import { moduleAccess } from "@/lib/modules";
 import { Button } from "./ui/button";
 import { isDemo } from "@/lib/api";
 import { CeoImpersonationControl } from "./CeoImpersonationControl";
+import { ThemeToggle } from "./ThemeToggle";
 
 const nav = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -467,6 +468,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Button>
           </div>
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             {account?.role !== "system_admin" && <ReportingNotifications />}
             <Avatar name={me.name} size="sm" />
             <CeoImpersonationControl placement="topbar" />

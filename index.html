@@ -5,10 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Amsol Ops: projects, tasks, reports and business operations."
+      content="Amsol Ops, the Amsol management and operations system for projects, tasks, reports and business operations."
     />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <title>Amsol Ops</title>
+    <script>
+      try {
+        if (localStorage.getItem("amsol-theme") === "dark") {
+          document.documentElement.classList.add("dark");
+          document.documentElement.style.colorScheme = "dark";
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

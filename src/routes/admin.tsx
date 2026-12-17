@@ -98,7 +98,7 @@ function Admin() {
           <h2 className="font-medium">Invitation link</h2>
           <p className="my-2 text-sm text-muted-foreground">
             Valid for 7 days. Share it with the intended staff member to set up their account.
-            Password changes also apply to their shared AIMS identity.
+            Password changes also apply to their shared Amsol Ops identity.
           </p>
           <div className="flex flex-wrap gap-2">
             <input

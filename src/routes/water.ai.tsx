@@ -35,7 +35,7 @@ import { Badge } from "@/production/components/ui/badge";
 import { cn } from "@/production/lib/utils";
 import { AiSources } from "@/production/features/ai/assistant-panel";
 export const Route = createFileRoute("/water/ai")({
-  head: () => ({ meta: [{ title: "Water Project - AI Insights - AIMS" }] }),
+  head: () => ({ meta: [{ title: "Water Project - AI Insights - Amsol Ops" }] }),
   component: WaterAiPage,
 });
 function currentMonth(): string {

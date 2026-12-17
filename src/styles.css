@@ -100,40 +100,46 @@
 }
 
 .dark {
-  --soft: oklch(0.32 0.05 255);
-  --soft-foreground: oklch(0.95 0.01 250);
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  color-scheme: dark;
+  --background: #0e141d;
+  --foreground: #e4e9f0;
+  --card: #151d29;
+  --card-foreground: #e4e9f0;
+  --popover: #1a2331;
+  --popover-foreground: #e4e9f0;
+  --primary: #86aee8;
+  --primary-foreground: #0c1727;
+  --brand-grey: #9aa3ad;
+  --soft: #1d3352;
+  --soft-foreground: #cfe0f7;
+  --secondary: #1d2838;
+  --secondary-foreground: #e4e9f0;
+  --muted: #1b2535;
+  --muted-foreground: #97a4b6;
+  --accent: #1d2838;
+  --accent-foreground: #e4e9f0;
+  --destructive: #f08b82;
+  --destructive-foreground: #1a0c0b;
+  --success: #86d0a3;
+  --warning: #f0bc62;
+  --warning-foreground: #f0bc62;
+  --border: #243042;
+  --input: #2b384c;
+  --ring: #86aee8;
+  --chart-1: #86aee8;
+  --chart-2: #f0bc62;
+  --chart-3: #f08b82;
+  --chart-4: #6fc3cf;
+  --chart-5: #86d0a3;
+  --sidebar: #0a1019;
+  --sidebar-foreground: #e4e9f0;
+  --sidebar-primary: #86aee8;
+  --sidebar-primary-foreground: #0c1727;
+  --sidebar-accent: #1b2535;
+  --sidebar-accent-foreground: #e4e9f0;
+  --sidebar-border: #243042;
+  --sidebar-ring: #86aee8;
+  --shadow-soft: 0 1px 3px rgb(0 0 0 / 40%);
 }
 
 @layer base {
@@ -752,4 +758,66 @@ table {
   .compact-task-content {
     margin-inline: 14px;
   }
+}
+
+.dark input[type="search"],
+.dark input[placeholder^="Search"],
+.dark .compact-task-search,
+.dark .compact-task-list,
+.dark .deliverable-actions select.deliverable-more-actions {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+.dark .bg-card input[type="search"],
+.dark .bg-card input[placeholder^="Search"],
+.dark .bg-card .compact-task-search {
+  background: var(--background);
+}
+.dark .blog-content li.deliverable-row,
+.dark .compact-task-columns,
+.dark .compact-task-content,
+.dark .compact-task-row + .compact-task-row {
+  border-color: var(--border);
+}
+.dark .deliverable-actions .deliverable-action:not([data-selected="true"]) {
+  border-color: var(--border);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.dark .compact-task-workspace,
+.dark .compact-task-overview strong,
+.dark .compact-task-workspace button.compact-task-title {
+  color: var(--foreground);
+}
+.dark .compact-task-overview,
+.dark .compact-task-meta,
+.dark .compact-task-due small,
+.dark .compact-task-empty,
+.dark .compact-task-pagination,
+.dark .compact-task-workspace button.compact-task-icon {
+  color: var(--muted-foreground);
+}
+.dark .compact-task-columns {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.dark .compact-task-workspace .compact-task-filters button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.dark .compact-task-workspace button.compact-task-icon:hover {
+  background: var(--muted);
+  color: var(--primary);
+}
+.dark .compact-task-progress progress,
+.dark .compact-task-progress progress::-webkit-progress-bar {
+  background: var(--border);
+}
+.dark .compact-task-progress progress::-webkit-progress-value {
+  background: var(--primary);
+}
+.dark .compact-task-progress progress::-moz-progress-bar {
+  background: var(--primary);
 }

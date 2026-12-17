@@ -123,7 +123,7 @@ function blockToDocx(block: ReportBlock): (Paragraph | Table)[] {
 }
 export async function renderReportDocx(report: ReportDocument): Promise<Blob> {
   const doc = new Document({
-    creator: "AIMS",
+    creator: "Amsol Ops",
     title: report.title,
     description: report.subtitle,
     styles: { default: { document: { run: { font: FONT } } } },

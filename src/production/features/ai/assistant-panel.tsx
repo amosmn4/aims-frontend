@@ -110,7 +110,7 @@ export function AiSources({ evidence }: { evidence?: AiEvidence | null | undefin
 }
 export function AssistantPanel({
   context = "system",
-  title = "Ask AIMS",
+  title = "Ask Amsol Ops",
   suggestedQuestion,
 }: {
   context?: string | undefined;
@@ -223,7 +223,7 @@ export function AssistantPanel({
             className={`rounded-md p-3 text-sm ${message.role === "user" ? "bg-secondary" : "border"}`}
           >
             <p className="mb-1 text-xs font-medium text-muted-foreground">
-              {message.role === "user" ? "You" : "AIMS"}
+              {message.role === "user" ? "You" : "Amsol Ops"}
             </p>
             <p className="whitespace-pre-wrap break-words leading-relaxed">
               {message.role === "assistant" ? plainAiText(message.content) : message.content}
@@ -250,7 +250,7 @@ export function AssistantPanel({
         className="space-y-2"
       >
         <Textarea
-          aria-label="Question for AIMS"
+          aria-label="Question for Amsol Ops"
           value={draft}
           maxLength={4000}
           onChange={(event) => setDraft(event.target.value)}
@@ -261,7 +261,7 @@ export function AssistantPanel({
           type="submit"
           disabled={!draft.trim() || send.isPending || !!viewAs || !status.data?.configured}
         >
-          {send.isPending ? "Checking records..." : "Ask AIMS"}
+          {send.isPending ? "Checking records..." : "Ask Amsol Ops"}
         </Button>
       </form>
     </section>
@@ -275,16 +275,16 @@ export function AssistantLauncher() {
         <Button
           size="sm"
           variant="ghost"
-          aria-label="Ask AIMS"
+          aria-label="Ask Amsol Ops"
           className="shrink-0 px-2 text-inherit hover:bg-white/10 hover:text-inherit sm:px-3"
         >
           <span className="sm:hidden">AI</span>
-          <span className="hidden sm:inline">Ask AIMS</span>
+          <span className="hidden sm:inline">Ask Amsol Ops</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[95dvh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>AIMS assistant</DialogTitle>
+          <DialogTitle>Amsol Ops assistant</DialogTitle>
           <DialogDescription>Answers from the records your account can access.</DialogDescription>
         </DialogHeader>
         {open && <AssistantPanel />}

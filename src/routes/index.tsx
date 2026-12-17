@@ -7,12 +7,12 @@ import { StaffReportingDashboard } from "@/components/reporting/StaffReportingDa
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Dashboard · Amsol Projects & Reporting" },
+      { title: "Dashboard · Amsol Ops" },
       {
         name: "description",
         content: "See where every Amsol project stands, recent reports and what needs attention.",
       },
-      { property: "og:title", content: "Dashboard · Amsol Projects & Reporting" },
+      { property: "og:title", content: "Dashboard · Amsol Ops" },
       {
         property: "og:description",
         content: "See where every Amsol project stands, recent reports and what needs attention.",

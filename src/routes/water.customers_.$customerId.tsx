@@ -40,7 +40,7 @@ import {
 } from "@/production/components/ui/select";
 import { Label } from "@/production/components/ui/label";
 export const Route = createFileRoute("/water/customers_/$customerId")({
-  head: () => ({ meta: [{ title: "Customer - Water Project - AIMS" }] }),
+  head: () => ({ meta: [{ title: "Customer - Water Project - Amsol Ops" }] }),
   component: CustomerDetailPage,
 });
 const MONTH_OPTIONS = [3, 6, 12, 24];

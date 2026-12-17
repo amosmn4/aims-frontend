@@ -73,7 +73,7 @@ import { HouseholdReconciliationPanel } from "@/production/features/water/househ
 import { WaterBalance } from "@/production/features/water/water-balance";
 import { WaterExpenseSummary } from "@/production/features/water/water-expense-summary";
 export const Route = createFileRoute("/water/")({
-  head: () => ({ meta: [{ title: "Water Project - Dashboard - AIMS" }] }),
+  head: () => ({ meta: [{ title: "Water Project - Dashboard - Amsol Ops" }] }),
   component: WaterDashboardPage,
 });
 const ALL = "__all__";

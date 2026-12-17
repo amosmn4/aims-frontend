@@ -62,7 +62,7 @@ const meterSearchSchema = z.object({
   ),
 });
 export const Route = createFileRoute("/water/meters")({
-  head: () => ({ meta: [{ title: "Water Project - Meters - AIMS" }] }),
+  head: () => ({ meta: [{ title: "Water Project - Meters - Amsol Ops" }] }),
   validateSearch: meterSearchSchema,
   component: WaterMetersPage,
 });

@@ -15,7 +15,7 @@ const TABS = [
 ] as const;
 export const Route = createFileRoute("/water")({
   head: () => ({
-    meta: [{ title: "Water Project - AIMS" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Water Project - Amsol Ops" }, { name: "robots", content: "noindex" }],
   }),
   component: WaterLayout,
 });

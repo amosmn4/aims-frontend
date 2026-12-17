@@ -7,6 +7,16 @@ import { useWorkspace } from "@/lib/workspace";
 import { useRole } from "@/lib/role";
 import type { Client } from "@/lib/data";
 import { meta } from "@/lib/meta";
+import { isDemo } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { ClientDocuments } from "@/components/drive/LinkedDocuments";
 import { useBusinessAccess } from "@/lib/access";
 import {
   DateRangeFilter,
@@ -23,6 +33,7 @@ function Clients() {
   const { clients, projects, businesses, deptName, clientRequests } = useWorkspace();
   const { mode, me } = useRole();
   const [edit, setEdit] = useState<Client | "new" | null>(null);
+  const [files, setFiles] = useState<Client | null>(null);
   const [search, setSearch] = useState("");
   const [business, setBusiness] = useState("");
   const [department, setDepartment] = useState("");
@@ -124,6 +135,7 @@ function Clients() {
                   "Projects",
                   "Date added",
                   "Latest request",
+                  ...(isDemo ? [] : ["Documents"]),
                   "Actions",
                 ].map((title) => (
                   <th key={title} className={th}>
@@ -182,6 +194,13 @@ function Clients() {
                     <td className={`${td} whitespace-nowrap`}>
                       {latest ? fmtDate(latest) : "None"}
                     </td>
+                    {!isDemo && (
+                      <td className={td}>
+                        <Button size="sm" variant="ghost" onClick={() => setFiles(client)}>
+                          Client documents
+                        </Button>
+                      </td>
+                    )}
                     <td className={td}>
                       {(mode === "ceo" ||
                         client.assignees?.includes(me.id) ||
@@ -205,6 +224,19 @@ function Clients() {
       )}
       {edit && (
         <ClientForm record={edit === "new" ? undefined : edit} onClose={() => setEdit(null)} />
+      )}
+      {files && (
+        <Dialog open onOpenChange={(open) => !open && setFiles(null)}>
+          <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+            <DialogHeader>
+              <DialogTitle>{files.name} documents</DialogTitle>
+              <DialogDescription>
+                Contracts and files in folders linked to this client.
+              </DialogDescription>
+            </DialogHeader>
+            <ClientDocuments clientId={files.id} clientName={files.name} />
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );

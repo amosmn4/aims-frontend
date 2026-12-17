@@ -30,7 +30,7 @@ import { Input } from "@/production/components/ui/input";
 import { Badge } from "@/production/components/ui/badge";
 import { Textarea } from "@/production/components/ui/textarea";
 export const Route = createFileRoute("/marketing/blog/$postId")({
-  head: () => ({ meta: [{ title: "Edit post - AIMS" }] }),
+  head: () => ({ meta: [{ title: "Edit post - Amsol Ops" }] }),
   component: BlogEditor,
 });
 type Fields = {

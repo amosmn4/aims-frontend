@@ -71,7 +71,7 @@ import {
   TableRow,
 } from "@/production/components/ui/table";
 export const Route = createFileRoute("/water/zones_/$zoneId")({
-  head: () => ({ meta: [{ title: "Zone - Water Project - AIMS" }] }),
+  head: () => ({ meta: [{ title: "Zone - Water Project - Amsol Ops" }] }),
   component: ZoneDetailPage,
 });
 const KES = { style: "currency", currency: "KES", maximumFractionDigits: 0 } as const;

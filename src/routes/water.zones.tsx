@@ -56,7 +56,7 @@ import {
   DialogTitle,
 } from "@/production/components/ui/dialog";
 export const Route = createFileRoute("/water/zones")({
-  head: () => ({ meta: [{ title: "Water Project - Zones - AIMS" }] }),
+  head: () => ({ meta: [{ title: "Water Project - Zones - Amsol Ops" }] }),
   component: WaterZonesPage,
 });
 const NONE = "__none__";

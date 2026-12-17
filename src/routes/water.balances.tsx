@@ -47,7 +47,7 @@ import {
   SelectValue,
 } from "@/production/components/ui/select";
 export const Route = createFileRoute("/water/balances")({
-  head: () => ({ meta: [{ title: "Water Project - Household balances - AIMS" }] }),
+  head: () => ({ meta: [{ title: "Water Project - Household balances - Amsol Ops" }] }),
   component: HouseholdBalancesPage,
 });
 const FLAG_WINDOWS = [1, 3, 6] as const;

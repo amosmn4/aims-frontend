@@ -45,7 +45,7 @@ import {
   TableRow,
 } from "@/production/components/ui/table";
 export const Route = createFileRoute("/water/upload")({
-  head: () => ({ meta: [{ title: "Water Project - Upload - AIMS" }] }),
+  head: () => ({ meta: [{ title: "Water Project - Upload - Amsol Ops" }] }),
   component: WaterUploadPage,
 });
 const PREVIEW_ROWS = 200;

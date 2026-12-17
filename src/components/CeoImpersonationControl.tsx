@@ -43,7 +43,7 @@ export function CeoImpersonationControl({
         size="icon"
         className={
           placement === "topbar"
-            ? "shrink-0 text-[#1557a4] hover:bg-[#edf4fd] border border-transparent aria-pressed:border-[#1557a4]/30"
+            ? "shrink-0 text-[#1557a4] hover:bg-[#edf4fd] border border-transparent aria-pressed:border-[#1557a4]/30 dark:text-primary dark:hover:bg-muted dark:aria-pressed:border-primary/30"
             : acting
               ? "shrink-0 border border-sidebar-foreground/40 text-sidebar-foreground hover:bg-sidebar-accent"
               : "shrink-0 text-sidebar-foreground hover:bg-sidebar-accent"
